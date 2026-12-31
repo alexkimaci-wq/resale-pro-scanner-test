@@ -264,6 +264,12 @@
     </div>
   </div>
 
+  <div class="card" style="margin-top:14px;">
+    <div class="eval-section-title"><span data-i18n="myDraftsTitle">My eBay Drafts</span></div>
+    <button type="button" class="btn-primary" style="width:100%;height:46px;" onclick="loadMyDrafts_(this)" data-i18n="loadDraftsBtn">Load My Drafts</button>
+    <div id="myDraftsList" style="margin-top:10px;"></div>
+  </div>
+
   <details class="settings-drawer">
     <summary data-i18n="settingsSummary">⚙️ Resellpro Backend Endpoint Settings</summary>
     <div style="margin-top:10px;">
@@ -308,7 +314,7 @@
         copiedTitle:"✅ eBay listing title copied!", copiedDesc:"✅ eBay description copied!",
         compsHint:"Tap any eBay photo to recalculate profit at that price", yourCostLabel:"Your Buy Cost ($)",
         expectedPrice:"Expected Sale Price (active listings)", channelPack:"Channel Copy-Paste Pack", copyBtn:"Copy", copiedBtn:"Copied ✓",
-        ebayDraftBtn:"Create eBay Draft", ebayDraftCreating:"Creating eBay draft...", ebayDraftDone:"✓ Draft created", ebayDraftFail:"Draft failed", ebayPublishBtn:"Publish to eBay", ebayPublishing:"Publishing...", ebayPublishDone:"✓ Published", ebayPublishFail:"Publish failed", ebayWeightPrompt:"Package weight in lb (for calculated shipping):", ebayPublishConfirm:"Publish this listing on eBay now?", ebayAddPhotosBtn:"Add Photos (up to 12)", ebayAddingPhotos:"Uploading photos...", ebayPhotosDone:"✓ Photos", ebayDraftOnlyNote:"Draft only — not listed until you publish",
+        ebayDraftBtn:"Create eBay Draft", ebayDraftCreating:"Creating eBay draft...", ebayDraftDone:"✓ Draft created", ebayDraftFail:"Draft failed", ebayPublishBtn:"Publish to eBay", ebayPublishing:"Publishing...", ebayPublishDone:"✓ Published", ebayPublishFail:"Publish failed", ebayWeightPrompt:"Package weight in lb (for calculated shipping):", ebayPublishConfirm:"Publish this listing on eBay now?", ebayAddPhotosBtn:"Add Photos (up to 12)", ebayAddingPhotos:"Uploading photos...", ebayPhotosDone:"✓ Photos", ebayDraftOnlyNote:"Draft only — not listed until you publish", myDraftsTitle:"My eBay Drafts", loadDraftsBtn:"Load My Drafts", loadingDrafts:"Loading...", noDrafts:"No drafts yet", draftBadge:"DRAFT", publishedBadge:"PUBLISHED",
         realtimeNote:"Profit recalculates in real time", financial:"FINANCIAL BREAKDOWN", visionMatch:"✓ Vision AI Match · Sheet Saved", maxBuyLabel:"Recommended Max Buy Price"
       },
       ko: {
@@ -332,7 +338,7 @@
         copiedTitle:"✅ eBay 리스팅 제목 복사 완료", copiedDesc:"✅ eBay 상품 설명 복사 완료",
         compsHint:"유사 매물 사진을 터치하면 해당 판매가로 순이익이 즉시 계산됩니다", yourCostLabel:"내 매입가 ($ 입력/수정)",
         expectedPrice:"예상 판매가 (현재 매물 기준)", channelPack:"채널별 복붙 팩", copyBtn:"복사", copiedBtn:"복사됨 ✓",
-        ebayDraftBtn:"eBay 초안 만들기", ebayDraftCreating:"eBay 초안 생성 중...", ebayDraftDone:"✓ 초안 생성됨", ebayDraftFail:"초안 생성 실패", ebayPublishBtn:"eBay에 게시하기", ebayPublishing:"게시 중...", ebayPublishDone:"✓ 게시 완료", ebayPublishFail:"게시 실패", ebayWeightPrompt:"포장 무게 (lb, 배송비 계산용):", ebayPublishConfirm:"지금 eBay에 게시할까요?", ebayAddPhotosBtn:"사진 추가 (최대 12장)", ebayAddingPhotos:"사진 올리는 중...", ebayPhotosDone:"✓ 사진", ebayDraftOnlyNote:"드래프트 상태 — 게시 전까지 안 팔림",
+        ebayDraftBtn:"eBay 초안 만들기", ebayDraftCreating:"eBay 초안 생성 중...", ebayDraftDone:"✓ 초안 생성됨", ebayDraftFail:"초안 생성 실패", ebayPublishBtn:"eBay에 게시하기", ebayPublishing:"게시 중...", ebayPublishDone:"✓ 게시 완료", ebayPublishFail:"게시 실패", ebayWeightPrompt:"포장 무게 (lb, 배송비 계산용):", ebayPublishConfirm:"지금 eBay에 게시할까요?", ebayAddPhotosBtn:"사진 추가 (최대 12장)", ebayAddingPhotos:"사진 올리는 중...", ebayPhotosDone:"✓ 사진", ebayDraftOnlyNote:"드래프트 상태 — 게시 전까지 안 팔림", myDraftsTitle:"내 eBay 드래프트", loadDraftsBtn:"내 드래프트 불러오기", loadingDrafts:"불러오는 중...", noDrafts:"아직 드래프트가 없어요", draftBadge:"드래프트", publishedBadge:"게시됨",
         realtimeNote:"실시간 순이익 자동 계산", financial:"수익 분석", visionMatch:"✓ AI 식별 완료 · 시트 저장됨", maxBuyLabel:"추천 최대 매입가"
       }
     };
@@ -520,6 +526,51 @@
         setTimeout(function() { btn.textContent = old; }, 6000);
       }
       fileInput.value = "";
+    }
+    async function loadMyDrafts_(btn) {
+      const box = document.getElementById("myDraftsList");
+      btn.disabled = true; btn.textContent = t("loadingDrafts");
+      try {
+        const res = await postToGas_({ action: "listEbayDrafts" });
+        if (!res.success) throw new Error(res.error || "load failed");
+        const drafts = res.drafts || [];
+        if (!drafts.length) { box.innerHTML = '<div class="meta-line">' + t("noDrafts") + '</div>'; }
+        else {
+          box.innerHTML = drafts.map(function(d, i) {
+            const badge = d.status === "PUBLISHED" ? t("publishedBadge") : t("draftBadge");
+            let html = '<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.08);">';
+            if (d.imageUrl) html += '<img src="' + escapeHtml_(d.imageUrl) + '" style="width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none;">';
+            html += '<div style="flex:1;min-width:0;"><div style="font-weight:600;">' + escapeHtml_(d.title) + '</div>' +
+              '<div class="meta-line tabular">$' + Number(d.price).toFixed(2) + ' · ' + badge + ' · ' + escapeHtml_(d.createdAt) + '</div>';
+            if (d.status === "DRAFT" && d.offerId) {
+              html += '<div style="display:flex;gap:8px;margin-top:8px;">' +
+                '<button type="button" class="btn-primary" style="flex:1;height:38px;" onclick="draftListAddPhotos_(this,' + i + ')">' + t("ebayAddPhotosBtn") + '</button>' +
+                '<button type="button" class="btn-primary" style="flex:1;height:38px;" onclick="draftListPublish_(this,' + i + ')">' + t("ebayPublishBtn") + '</button></div>';
+            }
+            if (d.status === "PUBLISHED" && d.listingId) {
+              html += '<div class="meta-line"><a href="https://www.ebay.com/itm/' + d.listingId + '" target="_blank" style="color:inherit;">eBay #' + d.listingId + '</a></div>';
+            }
+            html += '</div></div>';
+            return html;
+          }).join("");
+          window._myDrafts = drafts;
+        }
+      } catch (e) {
+        box.innerHTML = '<div class="meta-line">❌ ' + escapeHtml_(e.message || String(e)) + '</div>';
+      }
+      btn.disabled = false; btn.textContent = t("loadDraftsBtn");
+    }
+    function draftListPublish_(btn, i) {
+      const d = (window._myDrafts || [])[i];
+      if (d) publishEbayDraft_(btn, d.offerId, d.sku);
+    }
+    function draftListAddPhotos_(btn, i) {
+      const d = (window._myDrafts || [])[i];
+      if (!d) return;
+      const input = document.createElement("input");
+      input.type = "file"; input.accept = "image/*"; input.multiple = true;
+      input.onchange = function() { addDraftPhotos_(btn, input, d.sku); };
+      input.click();
     }
     async function publishEbayDraft_(btn, offerId, sku) {
       const w = window.prompt(t("ebayWeightPrompt"), "1");
