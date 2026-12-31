@@ -4,626 +4,118 @@
   <meta charset="UTF-8">
   <title>Resellpro - Smarter Sourcing. Greater Profits.</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-
-  <!-- PWA 전체 화면(App) 모드 활성화 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Resellpro">
   <meta name="theme-color" content="#06080D">
-
-  <!-- 아이폰/안드로이드 홈 화면 전용 골드 아이콘 -->
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/alexkimaci-wq/resale-pro-scanner-test/main/icon.png">
   <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/alexkimaci-wq/resale-pro-scanner-test/main/icon.png">
   <link rel="apple-touch-icon" sizes="152x152" href="https://raw.githubusercontent.com/alexkimaci-wq/resale-pro-scanner-test/main/icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="https://raw.githubusercontent.com/alexkimaci-wq/resale-pro-scanner-test/main/icon.png">
-
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!--
+    RESELLPRO V2.7 GitHub Pages 프론트엔드
+    변경: 스토리지 허브 숨김(SHOW_STORAGE), 예상 판매가 표기,
+          Max Buy = 순수익/1.6, BUY = 순이익 $10+ & ROI 60%+,
+          채널별 복붙 팩 + 복사 버튼, 중앙값 표시
+  -->
   <style>
-    :root {
-      --bg-primary: #06080D;
-      --bg-surface: #0D131E;
-      --bg-elevated: #141D2D;
-      --border-subtle: #202C40;
-      --border-gold: rgba(212, 175, 55, 0.42);
-      --accent-gold: #D4AF37;
-      --accent-gold-bright: #F0CE6B;
-      --accent-gold-soft: rgba(212, 175, 55, 0.14);
-      --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
-      --status-buy: #10B981;
-      --status-maybe: #F59E0B;
-      --status-pass: #EF4444;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background: radial-gradient(circle at top center, #141926 0%, #06080D 52%);
-      color: var(--text-primary);
-      padding: calc(14px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
-      max-width: 520px;
-      margin: 0 auto;
-      min-height: 100vh;
-    }
-
-    .tabular { font-variant-numeric: tabular-nums; }
-
-    /* 상단 RESELLPRO 브랜드 헤더 */
-    .brand-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 4px 2px 14px;
-      gap: 8px;
-    }
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      transition: opacity 0.15s ease;
-    }
-    .brand-left:active { opacity: 0.65; }
-    .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(145deg, rgba(212,175,55,0.22), rgba(212,175,55,0.04));
-      border: 1px solid var(--border-gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent-gold-bright);
-      font-size: 18px;
-      font-weight: 900;
-      box-shadow: 0 0 18px rgba(212, 175, 55, 0.18);
-    }
-    .brand-wordmark {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 2.2px;
-      color: var(--text-primary);
-      line-height: 1.1;
-    }
-    .brand-wordmark span { color: var(--accent-gold-bright); }
-    .brand-tagline {
-      font-size: 10.5px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-      letter-spacing: 0.3px;
-    }
-    .header-right { display: flex; align-items: center; gap: 6px; }
-    .lang-toggle {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-gold);
-      color: var(--accent-gold-bright);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      letter-spacing: 0.5px;
-    }
-
-    /* 3대 핵심 진입 허브 */
-    .hub-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .hub-card {
-      position: relative;
-      background: linear-gradient(160deg, #131B2A 0%, #0B1019 100%);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 14px;
-      text-align: left;
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-    .hub-card.hero-photo {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 18px;
-      background: radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.18), rgba(13, 19, 30, 0.96) 65%);
-      border: 1px solid var(--border-gold);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(240, 206, 107, 0.2);
-    }
-    .hub-card.active {
-      border-color: var(--accent-gold-bright);
-      box-shadow: 0 0 0 1px var(--accent-gold), 0 8px 22px rgba(212, 175, 55, 0.18);
-    }
-    .hub-icon { font-size: 22px; margin-bottom: 6px; display: block; }
-    .hub-card.hero-photo .hub-icon { font-size: 28px; margin-bottom: 0; }
-    .hub-title { font-size: 14px; font-weight: 800; color: var(--text-primary); }
-    .hub-card.hero-photo .hub-title { font-size: 16px; color: var(--accent-gold-bright); }
-    .hub-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; line-height: 1.35; }
-    .hub-arrow {
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      background: var(--accent-gold-soft);
-      border: 1px solid var(--border-gold);
-      color: var(--accent-gold-bright);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-
-    .mode-panel { display: none; }
-    .mode-panel.active { display: block; }
-
-    /* 공통 카드 & 폼 */
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-    .card.gold-edge {
-      border-color: var(--border-gold);
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
-    }
-    .section-kicker {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.9px;
-      text-transform: uppercase;
-      color: var(--accent-gold-bright);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .label {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-      display: block;
-      font-weight: 600;
-    }
-    .input {
-      width: 100%;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 15px;
-      outline: none;
-    }
-    .input:focus { border-color: var(--accent-gold); }
-    .input::placeholder { color: var(--text-muted); }
-
-    /* 버튼 */
-    .btn-row { display: flex; gap: 8px; }
-    .btn-gold {
-      flex: 1;
-      height: 50px;
-      background: linear-gradient(135deg, #E8C55E 0%, #C89F2B 100%);
-      border: none;
-      color: #06080D;
-      padding: 0 16px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-secondary {
-      height: 50px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-      padding: 0 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .btn-sheet-save {
-      flex: 1;
-      height: 44px;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.5);
-      color: #6EE7B7;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-sheet-save:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-mini {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--accent-gold-bright);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      text-decoration: none;
-    }
-
-    /* 카메라 스캐너 영역 */
-    .scanner-wrapper {
-      display: none;
-      position: relative;
-      margin-bottom: 12px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border-gold);
-      background: #000;
-    }
-    #upc-reader { width: 100%; min-height: 300px; }
-    #upc-reader video { width: 100% !important; height: 300px !important; object-fit: cover !important; display: block; }
-    .upc-frame-overlay {
-      pointer-events: none;
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 5;
-    }
-    .upc-frame-box {
-      width: 94%;
-      height: 142px;
-      border: 2.5px solid var(--accent-gold-bright);
-      border-radius: 12px;
-      box-shadow: 0 0 0 9999px rgba(6, 8, 13, 0.45), 0 0 18px rgba(212, 175, 55, 0.5);
-      background: transparent;
-    }
-    .upc-frame-hint {
-      position: relative;
-      margin-top: 10px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent-gold-bright);
-      background: rgba(6, 8, 13, 0.9);
-      border: 1px solid var(--border-gold);
-      padding: 4px 12px;
-      border-radius: 999px;
-    }
-
-    /* 사진 업로드 영역 */
-    .photo-dropzone {
-      border: 1.5px dashed var(--border-gold);
-      background: radial-gradient(circle at center, rgba(212,175,55,0.08), rgba(6,8,13,0.9));
-      border-radius: 14px;
-      padding: 20px 14px;
-      text-align: center;
-      cursor: pointer;
-    }
-    .photo-preview-img {
-      width: 100%;
-      max-height: 240px;
-      object-fit: contain;
-      border-radius: 12px;
-      background: #000;
-      display: none;
-      margin-bottom: 10px;
-      border: 1px solid var(--border-subtle);
-    }
-    .storage-thumbs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .storage-thumbs img {
-      width: 100%;
-      height: 58px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border-gold);
-    }
-
-    /* 상태 박스 & 결과 카드 */
-    .status-box {
-      background: var(--bg-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: var(--text-secondary);
-      margin-top: 12px;
-      white-space: pre-line;
-    }
-    .result-card {
-      display: none;
-      margin-top: 12px;
-      background: var(--bg-primary);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 13px;
-    }
-    .result-flex { display: flex; gap: 12px; align-items: flex-start; }
-    .result-thumb {
-      width: 72px;
-      height: 72px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 10px;
-      padding: 4px;
-      flex-shrink: 0;
-    }
-    .meta-line {
-      color: var(--text-secondary);
-      font-size: 12px;
-      margin-top: 4px;
-      line-height: 1.45;
-    }
-    .edit-box {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-subtle);
-    }
-    .edit-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 8px; }
-    .edit-note { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
-
-    /* 상품 상태 칩 */
-    .cond-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .cond-chip {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      padding: 9px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .cond-chip.active {
-      background: var(--accent-gold-soft);
-      border-color: var(--accent-gold-bright);
-      color: var(--accent-gold-bright);
-    }
-
-    /* ★ 인터랙티브 eBay 유사 매물(Comps) 사진 슬라이드 */
-    .comps-strip {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding: 6px 2px 10px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .comps-strip::-webkit-scrollbar { height: 4px; }
-    .comps-strip::-webkit-scrollbar-thumb { background: var(--border-gold); border-radius: 999px; }
-    .comp-card {
-      flex: 0 0 122px;
-      background: var(--bg-surface);
-      border: 1.5px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 8px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-align: left;
-    }
-    .comp-card.selected {
-      border-color: var(--accent-gold-bright);
-      background: linear-gradient(160deg, rgba(212,175,55,0.18), rgba(13,19,30,0.98));
-      box-shadow: 0 0 0 1px var(--accent-gold), 0 4px 14px rgba(212,175,55,0.25);
-    }
-    .comp-thumb {
-      width: 100%;
-      height: 86px;
-      object-fit: contain;
-      background: #fff;
-      border-radius: 8px;
-      padding: 3px;
-      margin-bottom: 6px;
-      display: block;
-    }
-    .comp-price {
-      font-size: 15px;
-      font-weight: 900;
-      color: var(--accent-gold-bright);
-    }
-    .comp-title {
-      font-size: 10.5px;
-      color: var(--text-secondary);
-      margin-top: 3px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      line-height: 1.3;
-    }
-    .comp-cond {
-      font-size: 9.5px;
-      color: var(--text-muted);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* 결과 내 실시간 매입가 시뮬레이터 바 */
-    .sim-ask-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-gold);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin: 10px 0;
-    }
-    .sim-ask-bar input {
-      width: 110px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 800;
-      padding: 7px 10px;
-      border-radius: 8px;
-      text-align: right;
-      outline: none;
-    }
-    .sim-ask-bar input:focus { border-color: var(--accent-gold-bright); }
-
-    /* 판정 배너 */
-    .max-buy-banner {
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin: 10px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .max-buy-banner.buy {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.55));
-      border: 1px solid rgba(16, 185, 129, 0.65);
-    }
-    .max-buy-banner.maybe {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(120, 53, 15, 0.5));
-      border: 1px solid rgba(245, 158, 11, 0.65);
-    }
-    .max-buy-banner.pass {
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(127, 29, 29, 0.5));
-      border: 1px solid rgba(239, 68, 68, 0.6);
-    }
-    .banner-kicker { font-size: 11px; font-weight: 700; color: var(--text-primary); opacity: 0.9; }
-    .banner-price { font-size: 30px; font-weight: 900; color: #fff; line-height: 1.1; margin-top: 2px; }
-    .banner-decision-pill {
-      padding: 8px 14px;
-      border-radius: 10px;
-      text-align: center;
-      color: #06080D;
-      font-weight: 900;
-      font-size: 16px;
-      min-width: 96px;
-    }
-    .banner-roi { font-size: 11px; font-weight: 800; margin-top: 2px; }
-
-    .conf-bar-wrap {
-      width: 100%;
-      height: 6px;
-      background: var(--bg-elevated);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-    .conf-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent-gold), var(--status-buy));
-      border-radius: 999px;
-    }
-
-    .market-gold-card {
-      background: linear-gradient(160deg, rgba(212,175,55,0.1), rgba(13,19,30,0.95));
-      border: 1px solid var(--border-gold);
-      border-radius: 14px;
-      padding: 13px 14px;
-      margin-top: 10px;
-    }
-    .market-big-price { font-size: 26px; font-weight: 900; color: var(--accent-gold-bright); margin-top: 3px; }
-
-    .eval-section-title {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--accent-gold-bright);
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      margin-top: 14px;
-      margin-bottom: 6px;
-      padding-bottom: 5px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .kv-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      padding: 5px 0;
-      font-size: 13px;
-    }
-    .kv-label { color: var(--text-secondary); font-size: 12px; }
-    .kv-val { color: var(--text-primary); font-weight: 700; text-align: right; }
-
-    .alert-box {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #FECACA;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      line-height: 1.45;
-      margin-top: 10px;
-      white-space: pre-line;
-    }
-    .warn-box {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #FDE68A;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      line-height: 1.45;
-      margin-top: 8px;
-      white-space: pre-line;
-    }
-    .listing-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 6px;
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--text-primary);
-      white-space: pre-line;
-    }
-
-    details.settings-drawer {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-top: 8px;
-    }
-    details.settings-drawer summary {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      cursor: pointer;
-      list-style: none;
-    }
-    details.settings-drawer summary::-webkit-details-marker { display: none; }
+    :root{--bg-primary:#06080D;--bg-surface:#0D131E;--bg-elevated:#141D2D;--border-subtle:#202C40;--border-gold:rgba(212,175,55,.42);--accent-gold:#D4AF37;--accent-gold-bright:#F0CE6B;--accent-gold-soft:rgba(212,175,55,.14);--text-primary:#F8FAFC;--text-secondary:#94A3B8;--text-muted:#64748B;--status-buy:#10B981;--status-maybe:#F59E0B;--status-pass:#EF4444}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    body{background:radial-gradient(circle at top center,#141926 0%,#06080D 52%);color:var(--text-primary);padding:calc(14px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;min-height:100vh}
+    .tabular{font-variant-numeric:tabular-nums}
+    .brand-header{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 14px;gap:8px}
+    .brand-left{display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+    .brand-left:active{opacity:.65}
+    .brand-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(145deg,rgba(212,175,55,.22),rgba(212,175,55,.04));border:1px solid var(--border-gold);display:flex;align-items:center;justify-content:center;color:var(--accent-gold-bright);font-size:18px;font-weight:900;box-shadow:0 0 18px rgba(212,175,55,.18)}
+    .brand-wordmark{font-size:20px;font-weight:800;letter-spacing:2.2px;line-height:1.1}
+    .brand-wordmark span{color:var(--accent-gold-bright)}
+    .brand-tagline{font-size:10.5px;color:var(--text-secondary);margin-top:2px}
+    .lang-toggle{background:var(--bg-elevated);border:1px solid var(--border-gold);color:var(--accent-gold-bright);font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;cursor:pointer}
+    .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+    .hub-card{position:relative;background:linear-gradient(160deg,#131B2A,#0B1019);border:1px solid var(--border-subtle);border-radius:16px;padding:14px;text-align:left;color:var(--text-primary);cursor:pointer}
+    .hub-card.hero-photo{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:radial-gradient(circle at 20% 20%,rgba(212,175,55,.18),rgba(13,19,30,.96) 65%);border:1px solid var(--border-gold)}
+    .hub-card.wide{grid-column:1/-1}
+    .hub-card.active{border-color:var(--accent-gold-bright);box-shadow:0 0 0 1px var(--accent-gold)}
+    .hub-icon{font-size:22px;margin-bottom:6px;display:block}
+    .hub-card.hero-photo .hub-icon{font-size:28px;margin-bottom:0}
+    .hub-title{font-size:14px;font-weight:800}
+    .hub-card.hero-photo .hub-title{font-size:16px;color:var(--accent-gold-bright)}
+    .hub-sub{font-size:11px;color:var(--text-secondary);margin-top:3px;line-height:1.35}
+    .hub-arrow{width:28px;height:28px;border-radius:999px;background:var(--accent-gold-soft);border:1px solid var(--border-gold);color:var(--accent-gold-bright);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+    .mode-panel{display:none}.mode-panel.active{display:block}
+    .card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:16px;padding:16px;margin-bottom:12px}
+    .card.gold-edge{border-color:var(--border-gold)}
+    .section-kicker{font-size:11px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--accent-gold-bright);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+    .label{font-size:12px;color:var(--text-secondary);margin-bottom:6px;display:block;font-weight:600}
+    .input{width:100%;background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--text-primary);padding:12px 14px;border-radius:12px;font-size:15px;outline:none}
+    .input:focus{border-color:var(--accent-gold)}
+    .btn-row{display:flex;gap:8px}
+    .btn-gold{flex:1;height:50px;background:linear-gradient(135deg,#E8C55E,#C89F2B);border:none;color:#06080D;padding:0 16px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer}
+    .btn-gold:disabled{opacity:.5}
+    .btn-secondary{height:50px;background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--text-primary);padding:0 14px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+    .btn-sheet-save{flex:1;height:44px;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.5);color:#6EE7B7;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer}
+    .btn-sheet-save:disabled{opacity:.6}
+    .btn-mini{background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--accent-gold-bright);font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer}
+    .scanner-wrapper{display:none;position:relative;margin-bottom:12px;border-radius:14px;overflow:hidden;border:1px solid var(--border-gold);background:#000}
+    #upc-reader{width:100%;min-height:300px}
+    #upc-reader video{width:100%!important;height:300px!important;object-fit:cover!important;display:block}
+    .upc-frame-overlay{pointer-events:none;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5}
+    .upc-frame-box{width:94%;height:142px;border:2.5px solid var(--accent-gold-bright);border-radius:12px;box-shadow:0 0 0 9999px rgba(6,8,13,.45)}
+    .upc-frame-hint{margin-top:10px;font-size:11px;font-weight:700;color:var(--accent-gold-bright);background:rgba(6,8,13,.9);border:1px solid var(--border-gold);padding:4px 12px;border-radius:999px}
+    .photo-dropzone{border:1.5px dashed var(--border-gold);background:radial-gradient(circle at center,rgba(212,175,55,.08),rgba(6,8,13,.9));border-radius:14px;padding:20px 14px;text-align:center;cursor:pointer}
+    .photo-preview-img{width:100%;max-height:240px;object-fit:contain;border-radius:12px;background:#000;display:none;margin-bottom:10px;border:1px solid var(--border-subtle)}
+    .storage-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+    .storage-thumbs img{width:100%;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--border-gold)}
+    .status-box{background:var(--bg-primary);border:1px solid var(--border-subtle);border-radius:12px;padding:11px 12px;font-size:12.5px;line-height:1.5;color:var(--text-secondary);margin-top:12px;white-space:pre-line}
+    .result-card{display:none;margin-top:12px;background:var(--bg-primary);border:1px solid var(--border-subtle);border-radius:14px;padding:14px;font-size:13px}
+    .result-flex{display:flex;gap:12px;align-items:flex-start}
+    .result-thumb{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:10px;padding:4px;flex-shrink:0}
+    .meta-line{color:var(--text-secondary);font-size:12px;margin-top:4px;line-height:1.45}
+    .edit-box{margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle)}
+    .edit-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px}
+    .edit-note{font-size:11px;color:var(--text-muted);margin-top:4px;line-height:1.4}
+    .cond-group{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .cond-chip{background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--text-secondary);padding:9px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer}
+    .cond-chip.active{background:var(--accent-gold-soft);border-color:var(--accent-gold-bright);color:var(--accent-gold-bright)}
+    .comps-strip{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px;-webkit-overflow-scrolling:touch}
+    .comp-card{flex:0 0 122px;background:var(--bg-surface);border:1.5px solid var(--border-subtle);border-radius:12px;padding:8px;cursor:pointer;text-align:left}
+    .comp-card.selected{border-color:var(--accent-gold-bright);background:linear-gradient(160deg,rgba(212,175,55,.18),rgba(13,19,30,.98))}
+    .comp-thumb{width:100%;height:86px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;margin-bottom:6px;display:block}
+    .comp-price{font-size:15px;font-weight:900;color:var(--accent-gold-bright)}
+    .comp-title{font-size:10.5px;color:var(--text-secondary);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+    .comp-cond{font-size:9.5px;color:var(--text-muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sim-ask-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-surface);border:1px solid var(--border-gold);border-radius:12px;padding:10px 12px;margin:10px 0}
+    .sim-ask-bar input{width:110px;background:var(--bg-elevated);border:1px solid var(--border-subtle);color:#fff;font-size:16px;font-weight:800;padding:7px 10px;border-radius:8px;text-align:right;outline:none}
+    .max-buy-banner{border-radius:14px;padding:14px 16px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .max-buy-banner.buy{background:linear-gradient(135deg,rgba(16,185,129,.25),rgba(6,78,59,.55));border:1px solid rgba(16,185,129,.65)}
+    .max-buy-banner.maybe{background:linear-gradient(135deg,rgba(245,158,11,.24),rgba(120,53,15,.5));border:1px solid rgba(245,158,11,.65)}
+    .max-buy-banner.pass{background:linear-gradient(135deg,rgba(239,68,68,.22),rgba(127,29,29,.5));border:1px solid rgba(239,68,68,.6)}
+    .banner-kicker{font-size:11px;font-weight:700;opacity:.9}
+    .banner-price{font-size:30px;font-weight:900;color:#fff;line-height:1.1;margin-top:2px}
+    .banner-decision-pill{padding:8px 14px;border-radius:10px;text-align:center;color:#06080D;font-weight:900;font-size:16px;min-width:96px}
+    .banner-roi{font-size:11px;font-weight:800;margin-top:2px}
+    .conf-bar-wrap{width:100%;height:6px;background:var(--bg-elevated);border-radius:999px;overflow:hidden;margin-top:6px}
+    .conf-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent-gold),var(--status-buy))}
+    .market-gold-card{background:linear-gradient(160deg,rgba(212,175,55,.1),rgba(13,19,30,.95));border:1px solid var(--border-gold);border-radius:14px;padding:13px 14px;margin-top:10px}
+    .market-big-price{font-size:26px;font-weight:900;color:var(--accent-gold-bright);margin-top:3px}
+    .eval-section-title{font-size:11px;font-weight:800;color:var(--accent-gold-bright);letter-spacing:.8px;text-transform:uppercase;margin-top:14px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center}
+    .kv-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;font-size:13px}
+    .kv-label{color:var(--text-secondary);font-size:12px}
+    .kv-val{font-weight:700;text-align:right}
+    .alert-box{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45);color:#FECACA;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.45;margin-top:10px;white-space:pre-line}
+    .warn-box{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);color:#FDE68A;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.45;margin-top:8px;white-space:pre-line}
+    .listing-box{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:10px;padding:10px 12px;margin-top:6px;font-size:12px;line-height:1.5;white-space:pre-line}
+    .channel-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-subtle)}
+    .channel-name{font-weight:800;font-size:13px;text-transform:capitalize}
+    .channel-net{color:var(--text-secondary);font-size:11.5px}
+    .btn-copy{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--border-gold);background:var(--accent-gold-soft);color:var(--accent-gold-bright);font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0}
+    details.settings-drawer{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:14px;padding:12px 14px;margin-top:8px}
+    details.settings-drawer summary{font-size:12px;font-weight:700;color:var(--text-secondary);cursor:pointer;list-style:none}
   </style>
 </head>
 <body>
-  <!-- 상단 RESELLPRO 브랜드 헤더 (터치 시 새로고침) -->
   <div class="brand-header">
     <div class="brand-left" onclick="refreshApp()" title="Tap to Refresh">
       <div class="brand-mark">↗</div>
@@ -632,15 +124,12 @@
         <div class="brand-tagline">Smarter Sourcing. Greater Profits.</div>
       </div>
     </div>
-    <div class="header-right">
-      <button type="button" id="langToggleBtn" class="lang-toggle" onclick="toggleLanguage()">🌐 EN / KR</button>
-    </div>
+    <button type="button" id="langToggleBtn" class="lang-toggle" onclick="toggleLanguage()">🌐 EN / KR</button>
   </div>
 
-  <!-- 3대 핵심 진입 허브 -->
   <div class="hub-grid">
     <button type="button" id="hubPhotoBtn" class="hub-card hero-photo active" onclick="switchMode('photo')">
-      <div style="display:flex; align-items:center; gap:12px;">
+      <div style="display:flex;align-items:center;gap:12px;">
         <span class="hub-icon">📷</span>
         <div>
           <div class="hub-title" data-i18n="hubPhotoTitle">Take a Photo · AI Scan</div>
@@ -649,56 +138,43 @@
       </div>
       <div class="hub-arrow">›</div>
     </button>
-
-    <button type="button" id="hubUpcBtn" class="hub-card" onclick="switchMode('upc')">
+    <button type="button" id="hubUpcBtn" class="hub-card wide" onclick="switchMode('upc')">
       <span class="hub-icon">║▌</span>
       <div class="hub-title" data-i18n="hubUpcTitle">Scan UPC Barcode</div>
       <div class="hub-sub" data-i18n="hubUpcSub">Instant barcode lookup & AI profit check</div>
     </button>
-
-    <button type="button" id="hubStorageBtn" class="hub-card" onclick="switchMode('storage')">
+    <button type="button" id="hubStorageBtn" class="hub-card" style="display:none;" onclick="switchMode('storage')">
       <span class="hub-icon">📦</span>
       <div class="hub-title" data-i18n="hubStorageTitle">Storage Auction</div>
       <div class="hub-sub" data-i18n="hubStorageSub">Multi-photo unit valuation & safe max bid</div>
     </button>
   </div>
 
-  <!-- MODE 1: TAKE A PHOTO -->
   <div id="panel-photo" class="mode-panel active">
     <div class="card gold-edge">
-      <div class="section-kicker">
-        <span>AI Photo Intelligence</span>
-        <span style="font-size:10px; color:var(--text-secondary);">Auto-Save to Sheets</span>
-      </div>
-
+      <div class="section-kicker"><span>AI Photo Intelligence</span><span style="font-size:10px;color:var(--text-secondary);">Auto-Save to Sheets</span></div>
       <img id="photoPreview" class="photo-preview-img" alt="preview">
-
       <div class="photo-dropzone" onclick="document.getElementById('photoFileInput').click()">
-        <div style="font-size:28px; margin-bottom:6px;">📸</div>
-        <div style="font-weight:800; font-size:14px; color:var(--accent-gold-bright);" data-i18n="photoDropTitle">Take a Photo or Choose from Library</div>
+        <div style="font-size:28px;margin-bottom:6px;">📸</div>
+        <div style="font-weight:800;font-size:14px;color:var(--accent-gold-bright);" data-i18n="photoDropTitle">Take a Photo or Choose from Library</div>
         <div class="edit-note" data-i18n="photoDropSub">Works for clothing, shoes, vintage & items without barcodes</div>
       </div>
       <input type="file" id="photoFileInput" accept="image/*" capture="environment" style="display:none" onchange="onPhotoSelected(this)">
-
       <div style="margin-top:12px;">
         <label class="label" data-i18n="photoAskLabel">Asking Price ($ Optional or actual cost)</label>
         <input type="number" id="photoAskingInput" class="input tabular" step="0.01" min="0" inputmode="decimal" placeholder="e.g. 12.00">
       </div>
-
       <div class="btn-row" style="margin-top:12px;">
         <button type="button" id="runPhotoBtn" class="btn-gold" onclick="runPhotoAnalysis()" data-i18n="runPhotoBtn">✨ Analyze Photo with AI</button>
       </div>
-
       <div id="photoStatusBox" class="status-box" data-i18n="photoReady">Ready: Take or select an item photo, then tap [Analyze Photo with AI].</div>
       <div id="photoResultCard" class="result-card"></div>
     </div>
   </div>
 
-  <!-- MODE 2: SCAN UPC BARCODE -->
   <div id="panel-upc" class="mode-panel">
     <div class="card gold-edge">
       <div class="section-kicker"><span>01 · Real-Time UPC Scanner</span></div>
-
       <div id="scannerWrapper" class="scanner-wrapper">
         <div id="upc-reader"></div>
         <div class="upc-frame-overlay">
@@ -706,81 +182,62 @@
           <div class="upc-frame-hint" data-i18n="upcFrameHint">Align UPC barcode inside the gold frame</div>
         </div>
       </div>
-
       <div class="btn-row">
         <button type="button" id="startScanBtn" class="btn-gold" onclick="startUpcScanner()" data-i18n="startScanBtn">📷 Start Live UPC Scan</button>
         <button type="button" id="stopScanBtn" class="btn-secondary" onclick="stopUpcScanner()" data-i18n="stopScanBtn">Stop</button>
       </div>
-
       <div style="margin-top:12px;">
         <label class="label" data-i18n="upcCodeLabel">Scanned UPC / GTIN Code</label>
         <input type="text" id="upcValueInput" class="input tabular" placeholder="Barcode will auto-fill here" readonly>
       </div>
-
       <div id="scannerLog" class="status-box" data-i18n="upcReady">Ready: Tap [Start Live UPC Scan] to scan a product barcode.</div>
       <div id="upcResultCard" class="result-card"></div>
     </div>
-
     <div class="card">
       <div class="section-kicker"><span>02 · Profit Intelligence</span></div>
-      <div class="edit-note" style="margin-top:0; margin-bottom:10px;" data-i18n="evalIntro">Select item condition and enter asking price ($) to get BUY / MAYBE / PASS verdict.</div>
-
-      <div>
-        <label class="label" data-i18n="condLabel">PRODUCT CONDITION (Required)</label>
-        <div id="conditionChips" class="cond-group">
-          <button type="button" class="cond-chip" data-cond="New" onclick="selectProductCondition('New')">New</button>
-          <button type="button" class="cond-chip" data-cond="Like New" onclick="selectProductCondition('Like New')">Like New</button>
-          <button type="button" class="cond-chip" data-cond="Good" onclick="selectProductCondition('Good')">Good</button>
-          <button type="button" class="cond-chip" data-cond="Acceptable" onclick="selectProductCondition('Acceptable')">Acceptable</button>
-          <button type="button" class="cond-chip" data-cond="For Parts / Not Working" onclick="selectProductCondition('For Parts / Not Working')">For Parts</button>
-        </div>
+      <div class="edit-note" style="margin-bottom:10px;" data-i18n="evalIntro">Select item condition and enter asking price ($) to get BUY / MAYBE / PASS verdict.</div>
+      <label class="label" data-i18n="condLabel">PRODUCT CONDITION (Required)</label>
+      <div id="conditionChips" class="cond-group">
+        <button type="button" class="cond-chip" data-cond="New" onclick="selectProductCondition('New')">New</button>
+        <button type="button" class="cond-chip" data-cond="Like New" onclick="selectProductCondition('Like New')">Like New</button>
+        <button type="button" class="cond-chip" data-cond="Good" onclick="selectProductCondition('Good')">Good</button>
+        <button type="button" class="cond-chip" data-cond="Acceptable" onclick="selectProductCondition('Acceptable')">Acceptable</button>
+        <button type="button" class="cond-chip" data-cond="For Parts / Not Working" onclick="selectProductCondition('For Parts / Not Working')">For Parts</button>
       </div>
-
       <div style="margin-top:12px;">
         <label class="label" data-i18n="evalAskLabel">Asking Price ($ Required, > 0)</label>
         <input type="number" id="askingPriceInput" class="input tabular" step="0.01" min="0.01" inputmode="decimal" placeholder="e.g. 15.00">
       </div>
-
       <div class="btn-row" style="margin-top:12px;">
         <button type="button" id="runEvalBtn" class="btn-gold" onclick="runAiEvaluationFromUpc()" data-i18n="runEvalBtn">Analyze Profit & Decision</button>
       </div>
-
       <div id="evalStatusBox" class="status-box" data-i18n="evalReady">Waiting: Scan UPC, select condition & enter asking price ($).</div>
       <div id="evalResultCard" class="result-card"></div>
     </div>
   </div>
 
-  <!-- MODE 3: STORAGE AUCTION -->
   <div id="panel-storage" class="mode-panel">
     <div class="card gold-edge">
-      <div class="section-kicker">
-        <span>Storage Unit Auction Analyzer</span>
-        <span style="font-size:10px; color:var(--text-secondary);">Auto-Save to Sheets</span>
-      </div>
-
+      <div class="section-kicker"><span>Storage Unit Auction Analyzer</span><span style="font-size:10px;color:var(--text-secondary);">Auto-Save to Sheets</span></div>
       <div class="photo-dropzone" onclick="document.getElementById('storageFilesInput').click()">
-        <div style="font-size:28px; margin-bottom:6px;">📦</div>
-        <div style="font-weight:800; font-size:14px; color:var(--accent-gold-bright);" data-i18n="storageDropTitle">Select Storage Unit Photos (Up to 5)</div>
+        <div style="font-size:28px;margin-bottom:6px;">📦</div>
+        <div style="font-weight:800;font-size:14px;color:var(--accent-gold-bright);" data-i18n="storageDropTitle">Select Storage Unit Photos (Up to 5)</div>
         <div class="edit-note" data-i18n="storageDropSub">Calculates safe MAX BID factoring eBay comps, fees, disposal & tax</div>
       </div>
       <input type="file" id="storageFilesInput" accept="image/*" multiple style="display:none" onchange="onStoragePhotosSelected(this)">
       <div id="storageThumbs" class="storage-thumbs"></div>
-
       <div style="margin-top:12px;">
         <label class="label" data-i18n="storageBidLabel">Current Bid ($ Optional)</label>
         <input type="number" id="storageBidInput" class="input tabular" step="1" min="0" inputmode="decimal" placeholder="e.g. 250">
       </div>
-
       <div class="btn-row" style="margin-top:12px;">
         <button type="button" id="runStorageBtn" class="btn-gold" onclick="runStorageAnalysis()" data-i18n="runStorageBtn">Analyze Unit & Calculate MAX BID</button>
       </div>
-
       <div id="storageStatusBox" class="status-box" data-i18n="storageReady">Ready: Select 1–5 storage unit photos and tap Analyze.</div>
       <div id="storageResultCard" class="result-card"></div>
     </div>
   </div>
 
-  <!-- 백엔드 연결 설정 (접이식) -->
   <details class="settings-drawer">
     <summary data-i18n="settingsSummary">⚙️ Resellpro Backend Endpoint Settings</summary>
     <div style="margin-top:10px;">
@@ -790,102 +247,68 @@
   </details>
 
   <script>
+    var SHOW_STORAGE = false; // 1차 출시 단품 집중. true면 스토리지 허브 다시 표시
+    if (SHOW_STORAGE) {
+      document.getElementById("hubStorageBtn").style.display = "";
+      document.getElementById("hubUpcBtn").classList.remove("wide");
+    }
+
     const DEFAULT_GAS_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbyWGjgPttN5jGM2xfGkTZy6gYZs77_Dq_taJ2ur1-ySqv7xtmu5DwWCFeLTklKdWF4A/exec";
     const STORAGE_KEY_URL = "RESELLPRO_GAS_URL";
     const LEGACY_STORAGE_KEY_URL = "RESALE_PRO_GAS_URL";
     const STORAGE_KEY_LANG = "RESELLPRO_LANG";
 
-    async function refreshApp() {
-      try { await stopUpcScanner(); } catch (e) {}
-      window.location.reload();
-    }
+    async function refreshApp() { try { await stopUpcScanner(); } catch (e) {} window.location.reload(); }
 
     const I18N = {
       en: {
-        hubPhotoTitle: "Take a Photo · AI Scan",
-        hubPhotoSub: "Identify items, market price & max buy price from one photo",
-        hubUpcTitle: "Scan UPC Barcode",
-        hubUpcSub: "Instant barcode lookup & AI profit check",
-        hubStorageTitle: "Storage Auction",
-        hubStorageSub: "Multi-photo unit valuation & safe max bid",
-        photoDropTitle: "Take a Photo or Choose from Library",
-        photoDropSub: "Works for clothing, shoes, vintage & items without barcodes",
-        photoAskLabel: "Asking Price ($ Optional or actual cost)",
-        runPhotoBtn: "✨ Analyze Photo with AI",
-        photoReady: "Ready: Take or select an item photo, then tap [Analyze Photo with AI].",
-        upcFrameHint: "Align UPC barcode inside the gold frame",
-        startScanBtn: "📷 Start Live UPC Scan",
-        stopScanBtn: "Stop",
-        upcCodeLabel: "Scanned UPC / GTIN Code",
-        upcReady: "Ready: Tap [Start Live UPC Scan] to scan a product barcode.",
-        evalIntro: "Select item condition and enter asking price ($) to get BUY / MAYBE / PASS verdict.",
-        condLabel: "PRODUCT CONDITION (Required)",
-        evalAskLabel: "Asking Price ($ Required, > 0)",
-        runEvalBtn: "Analyze Profit & Decision",
-        evalReady: "Waiting: Scan UPC, select condition & enter asking price ($).",
-        storageDropTitle: "Select Storage Unit Photos (Up to 5)",
-        storageDropSub: "Calculates safe MAX BID factoring eBay comps, fees, disposal & tax",
-        storageBidLabel: "Current Bid ($ Optional)",
-        runStorageBtn: "Analyze Unit & Calculate MAX BID",
-        storageReady: "Ready: Select 1–5 storage unit photos and tap Analyze.",
-        settingsSummary: "⚙️ Resellpro Backend Endpoint Settings",
-        saveSheetBtn: "💾 Save to Google Sheets",
-        savingSheet: "⏳ Saving to Sheets...",
-        savedSheet: "✓ Saved to Sheets",
-        ebaySoldBtn: "🔍 eBay Sold",
-        copyTitleBtn: "📋 Copy Listing Title",
-        copyTitleShort: "Copy Title",
-        copyDescShort: "Copy Desc",
-        copiedTitle: "✅ eBay listing title copied!",
-        copiedDesc: "✅ eBay description copied!",
-        compsHint: "Tap any eBay photo to recalculate profit at that price",
-        yourCostLabel: "Your Buy Cost ($)"
+        hubPhotoTitle:"Take a Photo · AI Scan", hubPhotoSub:"Identify items, market price & max buy price from one photo",
+        hubUpcTitle:"Scan UPC Barcode", hubUpcSub:"Instant barcode lookup & AI profit check",
+        hubStorageTitle:"Storage Auction", hubStorageSub:"Multi-photo unit valuation & safe max bid",
+        photoDropTitle:"Take a Photo or Choose from Library", photoDropSub:"Works for clothing, shoes, vintage & items without barcodes",
+        photoAskLabel:"Asking Price ($ Optional or actual cost)", runPhotoBtn:"✨ Analyze Photo with AI",
+        photoReady:"Ready: Take or select an item photo, then tap [Analyze Photo with AI].",
+        upcFrameHint:"Align UPC barcode inside the gold frame", startScanBtn:"📷 Start Live UPC Scan", stopScanBtn:"Stop",
+        upcCodeLabel:"Scanned UPC / GTIN Code", upcReady:"Ready: Tap [Start Live UPC Scan] to scan a product barcode.",
+        evalIntro:"Select item condition and enter asking price ($) to get BUY / MAYBE / PASS verdict.",
+        condLabel:"PRODUCT CONDITION (Required)", evalAskLabel:"Asking Price ($ Required, > 0)",
+        runEvalBtn:"Analyze Profit & Decision", evalReady:"Waiting: Scan UPC, select condition & enter asking price ($).",
+        storageDropTitle:"Select Storage Unit Photos (Up to 5)", storageDropSub:"Calculates safe MAX BID factoring eBay comps, fees, disposal & tax",
+        storageBidLabel:"Current Bid ($ Optional)", runStorageBtn:"Analyze Unit & Calculate MAX BID",
+        storageReady:"Ready: Select 1–5 storage unit photos and tap Analyze.",
+        settingsSummary:"⚙️ Resellpro Backend Endpoint Settings",
+        saveSheetBtn:"💾 Save to Google Sheets", savingSheet:"⏳ Saving to Sheets...", savedSheet:"✓ Saved to Sheets",
+        ebaySoldBtn:"🔍 eBay Sold", copyTitleBtn:"📋 Copy Listing Title", copyTitleShort:"Copy Title", copyDescShort:"Copy Desc",
+        copiedTitle:"✅ eBay listing title copied!", copiedDesc:"✅ eBay description copied!",
+        compsHint:"Tap any eBay photo to recalculate profit at that price", yourCostLabel:"Your Buy Cost ($)",
+        expectedPrice:"Expected Sale Price (active listings)", channelPack:"Channel Copy-Paste Pack", copyBtn:"Copy", copiedBtn:"Copied ✓"
       },
       ko: {
-        hubPhotoTitle: "Take a Photo · AI 사진 스캔",
-        hubPhotoSub: "사진 한 장으로 상품 식별 · 시세 · 최대 매입가 분석",
-        hubUpcTitle: "Scan UPC Barcode",
-        hubUpcSub: "실시간 바코드 1초 조회 · AI 수익성 평가",
-        hubStorageTitle: "Storage Auction",
-        hubStorageSub: "유닛 다중 사진 · 안전 입찰가 계산",
-        photoDropTitle: "상품 사진 촬영 또는 앨범 선택",
-        photoDropSub: "바코드 없는 의류·신발·빈티지·잡화도 AI가 즉시 분석합니다",
-        photoAskLabel: "Asking Price ($ 매입가, 선택 또는 실제 매입가 입력)",
-        runPhotoBtn: "✨ AI 사진 분석 실행",
-        photoReady: "대기 중: 상품 사진을 촬영하거나 선택한 뒤 [AI 사진 분석 실행]을 누르세요.",
-        upcFrameHint: "골드 프레임 안에 UPC 바코드를 맞추세요",
-        startScanBtn: "📷 실시간 UPC 스캔 시작",
-        stopScanBtn: "정지",
-        upcCodeLabel: "스캔된 UPC / GTIN 코드",
-        upcReady: "대기 중: [실시간 UPC 스캔 시작]을 눌러 바코드를 인식하세요.",
-        evalIntro: "상품 상태를 선택하고 실제 매입가(Asking Price)를 입력해 매입 적합성을 판단하세요.",
-        condLabel: "PRODUCT CONDITION (필수 선택)",
-        evalAskLabel: "Asking Price ($ 매입가, 0보다 큰 금액 필수)",
-        runEvalBtn: "Analyze Profit & Decision",
-        evalReady: "분석 대기 중: UPC 조회 및 상품 정보 확인 후 상태와 매입가($)를 입력해 주세요.",
-        storageDropTitle: "스토리지 유닛 사진 선택 (최대 5장)",
-        storageDropSub: "품목별 eBay 시세 · 수수료 · 폐기비 · 세금을 반영해 MAX BID를 계산합니다",
-        storageBidLabel: "Current Bid ($ 현재 경매가, 선택 입력)",
-        runStorageBtn: "Analyze Unit & Calculate MAX BID",
-        storageReady: "대기 중: 스토리지 사진을 1~5장 선택한 뒤 분석을 실행하세요.",
-        settingsSummary: "⚙️ Resellpro Backend Endpoint 설정",
-        saveSheetBtn: "💾 Google Sheets에 저장",
-        savingSheet: "⏳ 시트 저장 중...",
-        savedSheet: "✓ 시트 저장 완료",
-        ebaySoldBtn: "🔍 eBay Sold 확인",
-        copyTitleBtn: "📋 리스팅 제목 복사",
-        copyTitleShort: "제목 복사",
-        copyDescShort: "설명 복사",
-        copiedTitle: "✅ eBay 리스팅 제목 복사 완료",
-        copiedDesc: "✅ eBay 상품 설명 복사 완료",
-        compsHint: "유사 매물 사진을 터치하면 해당 판매가로 순이익이 즉시 계산됩니다",
-        yourCostLabel: "내 매입가 ($ 입력/수정)"
+        hubPhotoTitle:"Take a Photo · AI 사진 스캔", hubPhotoSub:"사진 한 장으로 상품 식별 · 시세 · 최대 매입가 분석",
+        hubUpcTitle:"Scan UPC Barcode", hubUpcSub:"실시간 바코드 1초 조회 · AI 수익성 평가",
+        hubStorageTitle:"Storage Auction", hubStorageSub:"유닛 다중 사진 · 안전 입찰가 계산",
+        photoDropTitle:"상품 사진 촬영 또는 앨범 선택", photoDropSub:"바코드 없는 의류·신발·빈티지·잡화도 AI가 즉시 분석합니다",
+        photoAskLabel:"Asking Price ($ 매입가, 선택 또는 실제 매입가 입력)", runPhotoBtn:"✨ AI 사진 분석 실행",
+        photoReady:"대기 중: 상품 사진을 촬영하거나 선택한 뒤 [AI 사진 분석 실행]을 누르세요.",
+        upcFrameHint:"골드 프레임 안에 UPC 바코드를 맞추세요", startScanBtn:"📷 실시간 UPC 스캔 시작", stopScanBtn:"정지",
+        upcCodeLabel:"스캔된 UPC / GTIN 코드", upcReady:"대기 중: [실시간 UPC 스캔 시작]을 눌러 바코드를 인식하세요.",
+        evalIntro:"상품 상태를 선택하고 실제 매입가(Asking Price)를 입력해 매입 적합성을 판단하세요.",
+        condLabel:"PRODUCT CONDITION (필수 선택)", evalAskLabel:"Asking Price ($ 매입가, 0보다 큰 금액 필수)",
+        runEvalBtn:"Analyze Profit & Decision", evalReady:"분석 대기 중: UPC 조회 및 상품 정보 확인 후 상태와 매입가($)를 입력해 주세요.",
+        storageDropTitle:"스토리지 유닛 사진 선택 (최대 5장)", storageDropSub:"품목별 eBay 시세 · 수수료 · 폐기비 · 세금을 반영해 MAX BID를 계산합니다",
+        storageBidLabel:"Current Bid ($ 현재 경매가, 선택 입력)", runStorageBtn:"Analyze Unit & Calculate MAX BID",
+        storageReady:"대기 중: 스토리지 사진을 1~5장 선택한 뒤 분석을 실행하세요.",
+        settingsSummary:"⚙️ Resellpro Backend Endpoint 설정",
+        saveSheetBtn:"💾 Google Sheets에 저장", savingSheet:"⏳ 시트 저장 중...", savedSheet:"✓ 시트 저장 완료",
+        ebaySoldBtn:"🔍 eBay Sold 확인", copyTitleBtn:"📋 리스팅 제목 복사", copyTitleShort:"제목 복사", copyDescShort:"설명 복사",
+        copiedTitle:"✅ eBay 리스팅 제목 복사 완료", copiedDesc:"✅ eBay 상품 설명 복사 완료",
+        compsHint:"유사 매물 사진을 터치하면 해당 판매가로 순이익이 즉시 계산됩니다", yourCostLabel:"내 매입가 ($ 입력/수정)",
+        expectedPrice:"예상 판매가 (현재 매물 기준)", channelPack:"채널별 복붙 팩", copyBtn:"복사", copiedBtn:"복사됨 ✓"
       }
     };
 
     let currentLang = "en";
     function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key; }
-
     function applyLanguage(lang) {
       currentLang = (lang === "ko") ? "ko" : "en";
       localStorage.setItem(STORAGE_KEY_LANG, currentLang);
@@ -896,38 +319,28 @@
         if (I18N[currentLang][key]) el.textContent = I18N[currentLang][key];
       });
     }
-
     function toggleLanguage() { applyLanguage(currentLang === "en" ? "ko" : "en"); }
-
     (function initLanguage() {
-      const savedLang = localStorage.getItem(STORAGE_KEY_LANG);
-      if (savedLang === "en" || savedLang === "ko") applyLanguage(savedLang);
+      const saved = localStorage.getItem(STORAGE_KEY_LANG);
+      if (saved === "en" || saved === "ko") applyLanguage(saved);
       else applyLanguage((navigator.language || "en").toLowerCase().startsWith("ko") ? "ko" : "en");
     })();
 
-    // 상태 변수
-    let upcScannerInstance = null;
-    let isScanLocked = false;
-    let lastScannedUpc = "";
-    let cooldownTimer = null;
-
+    let upcScannerInstance = null, isScanLocked = false, lastScannedUpc = "", cooldownTimer = null;
     let selectedProductCondition = "";
     let upcLookupState = createEmptyLookupState();
     let latestListingDraft = { title: "", description: "" };
     let latestUpcEvalSnapshot = null;
-
-    let selectedPhotoPayload = null;
-    let selectedStorageImages = [];
-
-    // ★ 실시간 마진 시뮬레이터 상태 (Photo / UPC)
-    let photoSim = { resale: 0, ask: 0, shipping: 8, feeRate: 0.136, fixedFee: 0.30, comps: [], selectedIdx: -1 };
-    let upcSim = { resale: 0, ask: 0, shipping: 12, feeRate: 0.136, fixedFee: 0.30, comps: [], selectedIdx: -1 };
+    let selectedPhotoPayload = null, selectedStorageImages = [];
+    let lastChannelPack = null;
+    let photoSim = { resale:0, ask:0, shipping:8, feeRate:0.136, fixedFee:0.30, comps:[], selectedIdx:-1 };
+    let upcSim = { resale:0, ask:0, shipping:12, feeRate:0.136, fixedFee:0.30, comps:[], selectedIdx:-1 };
 
     function switchMode(mode) {
       if (mode !== "upc") stopUpcScanner();
-      ["photo", "upc", "storage"].forEach(function(m) {
-        const panel = document.getElementById("panel-" + m);
-        if (panel) panel.classList.toggle("active", m === mode);
+      ["photo","upc","storage"].forEach(function(m) {
+        const p = document.getElementById("panel-" + m);
+        if (p) p.classList.toggle("active", m === mode);
       });
       document.getElementById("hubPhotoBtn").classList.toggle("active", mode === "photo");
       document.getElementById("hubUpcBtn").classList.toggle("active", mode === "upc");
@@ -936,44 +349,32 @@
 
     (function initEndpoint() {
       const saved = localStorage.getItem(STORAGE_KEY_URL) || localStorage.getItem(LEGACY_STORAGE_KEY_URL) || DEFAULT_GAS_ENDPOINT_URL;
-      if (saved) {
-        document.getElementById("gasEndpointUrl").value = saved;
-        localStorage.setItem(STORAGE_KEY_URL, saved);
-      }
+      if (saved) { document.getElementById("gasEndpointUrl").value = saved; localStorage.setItem(STORAGE_KEY_URL, saved); }
     })();
-
     function saveEndpointUrl() {
       const url = document.getElementById("gasEndpointUrl").value.trim();
       if (url) localStorage.setItem(STORAGE_KEY_URL, url);
       else { localStorage.removeItem(STORAGE_KEY_URL); localStorage.removeItem(LEGACY_STORAGE_KEY_URL); }
     }
-
     function getGasEndpointUrl() {
-      const inputVal = document.getElementById("gasEndpointUrl").value.trim();
-      if (inputVal) { localStorage.setItem(STORAGE_KEY_URL, inputVal); return inputVal; }
+      const v = document.getElementById("gasEndpointUrl").value.trim();
+      if (v) { localStorage.setItem(STORAGE_KEY_URL, v); return v; }
       return DEFAULT_GAS_ENDPOINT_URL.trim();
     }
-
     function escapeHtml_(str) {
-      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      return String(str || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     }
-
     async function postToGas_(payload) {
       const endpointUrl = getGasEndpointUrl();
       if (!endpointUrl || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(endpointUrl)) {
         throw new Error(currentLang === "ko" ? "유효한 GAS Web App Endpoint URL을 먼저 설정해 주세요." : "Please set a valid GAS Web App Endpoint URL.");
       }
-      const response = await fetch(endpointUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
+      const response = await fetch(endpointUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload) });
       if (!response.ok) throw new Error("HTTP Error (" + response.status + ")");
-      const rawText = await response.text();
-      try { return JSON.parse(rawText); }
+      const raw = await response.text();
+      try { return JSON.parse(raw); }
       catch (e) { throw new Error(currentLang === "ko" ? "GAS 응답이 JSON 형식이 아닙니다. 새 버전으로 재배포했는지 확인해 주세요." : "Invalid JSON response from backend."); }
     }
-
     function compressImageFile_(file, maxDim, quality) {
       return new Promise(function(resolve, reject) {
         const reader = new FileReader();
@@ -982,14 +383,14 @@
           img.onload = function() {
             let w = img.width, h = img.height;
             if (w > maxDim || h > maxDim) {
-              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+              if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
             }
             const canvas = document.createElement("canvas");
             canvas.width = w; canvas.height = h;
             canvas.getContext("2d").drawImage(img, 0, 0, w, h);
             const dataUrl = canvas.toDataURL("image/jpeg", quality);
-            resolve({ dataUrl: dataUrl, base64: dataUrl.split(",").pop(), mimeType: "image/jpeg" });
+            resolve({ dataUrl:dataUrl, base64:dataUrl.split(",").pop(), mimeType:"image/jpeg" });
           };
           img.onerror = function() { reject(new Error("Image load failed.")); };
           img.src = evt.target.result;
@@ -998,67 +399,82 @@
         reader.readAsDataURL(file);
       });
     }
-
+    async function copyText_(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return; }
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
     async function copyListingField_(fieldType, logTargetId) {
       const text = fieldType === "title" ? latestListingDraft.title : latestListingDraft.description;
       if (!text) return;
       const el = document.getElementById(logTargetId || "evalStatusBox");
+      try { await copyText_(text); if (el) el.textContent = fieldType === "title" ? t("copiedTitle") : t("copiedDesc"); }
+      catch (e) { if (el) el.textContent = "⚠️ Copy failed."; }
+    }
+    async function copyChannel_(channel, btn) {
+      if (!lastChannelPack || !lastChannelPack[channel]) return;
+      const c = lastChannelPack[channel];
+      const text = c.title + "\n\n" + c.description + "\n\nPrice: $" + Number(c.price).toFixed(2);
       try {
-        await navigator.clipboard.writeText(text);
-        if (el) el.textContent = fieldType === "title" ? t("copiedTitle") : t("copiedDesc");
-      } catch (e) {
-        if (el) el.textContent = "⚠️ Copy failed.";
-      }
+        await copyText_(text);
+        const old = btn.textContent;
+        btn.textContent = t("copiedBtn");
+        setTimeout(function() { btn.textContent = old; }, 1500);
+      } catch (e) {}
+    }
+    function buildChannelPackHtml_(pack) {
+      if (!pack) return "";
+      let html = '<div class="eval-section-title"><span>' + t("channelPack") + '</span></div>';
+      ["ebay","poshmark","mercari","depop","facebook"].forEach(function(ch) {
+        const c = pack[ch];
+        if (!c) return;
+        html += '<div class="channel-row"><div><div class="channel-name">' + ch + '</div>' +
+          '<div class="channel-net tabular">$' + Number(c.price).toFixed(2) +
+          ' · fee $' + Number(c.est_fee).toFixed(2) +
+          ' · net $' + Number(c.est_net).toFixed(2) + '</div></div>' +
+          '<button type="button" class="btn-copy" onclick="copyChannel_(\'' + ch + '\', this)">' + t("copyBtn") + '</button></div>';
+      });
+      return html;
     }
 
-    // ★ 공통 수익성 계산 헬퍼
+    // V2.7: Max Buy = 순수익/1.6 (ROI 60%), BUY = 순이익 $10+ & ROI 60%+
     function calcProfitMetrics_(resale, ask, shipping, feeRate, fixedFee) {
       const r = Math.max(0, Number(resale) || 0);
       const a = Math.max(0, Number(ask) || 0);
       const sh = Math.max(0, Number(shipping) || 0);
       const fees = r > 0 ? Number((r * feeRate + fixedFee).toFixed(2)) : 0;
       const netRev = Math.max(0, Number((r - fees - sh).toFixed(2)));
-      const maxBuy = Math.max(0, Number((netRev / 2.0).toFixed(2)));
+      const maxBuy = Math.max(0, Number((netRev / 1.6).toFixed(2)));
       const profit = Number((netRev - a).toFixed(2));
-      const roi = a > 0 ? Math.round((profit / a) * 100) : (profit > 0 ? 100 : 0);
-
+      const roi = a > 0 ? Math.round(profit / a * 100) : (profit > 0 ? 100 : 0);
       let decision = "PASS", bannerCls = "pass", pillBg = "var(--status-pass)";
       if (a <= 0) { decision = "ENTER COST"; bannerCls = "maybe"; pillBg = "var(--status-maybe)"; }
-      else if (a <= maxBuy && profit > 0) { decision = "BUY"; bannerCls = "buy"; pillBg = "var(--status-buy)"; }
-      else if (profit > 0 && roi >= 25) { decision = "MAYBE"; bannerCls = "maybe"; pillBg = "var(--status-maybe)"; }
-
-      return { resale: r, ask: a, shipping: sh, fees: fees, netRev: netRev, maxBuy: maxBuy, profit: profit, roi: roi, decision: decision, bannerCls: bannerCls, pillBg: pillBg };
+      else if (profit >= 10 && roi >= 60) { decision = "BUY"; bannerCls = "buy"; pillBg = "var(--status-buy)"; }
+      else if (profit >= 5 && roi >= 30) { decision = "MAYBE"; bannerCls = "maybe"; pillBg = "var(--status-maybe)"; }
+      return { resale:r, ask:a, shipping:sh, fees:fees, netRev:netRev, maxBuy:maxBuy, profit:profit, roi:roi, decision:decision, bannerCls:bannerCls, pillBg:pillBg };
     }
 
     function buildCompsHtml_(comps, modePrefix) {
       if (!Array.isArray(comps) || comps.length === 0) return "";
       const cards = comps.map(function(c, idx) {
         const imgTag = c.image
-          ? `<img src="${escapeHtml_(c.image)}" class="comp-thumb" alt="comp">`
-          : `<div class="comp-thumb" style="display:flex;align-items:center;justify-content:center;color:#64748B;font-size:11px;">No Image</div>`;
-        return `
-          <button type="button" id="${modePrefix}-comp-${idx}" class="comp-card" onclick="${modePrefix === 'photo' ? 'selectPhotoComp' : 'selectUpcComp'}(${idx})">
-            ${imgTag}
-            <div class="comp-price tabular">$${Number(c.price || 0).toFixed(2)}</div>
-            <div class="comp-title">${escapeHtml_(c.title || "eBay Item")}</div>
-            <div class="comp-cond">${escapeHtml_(c.condition || "eBay Listing")}</div>
-          </button>
-        `;
+          ? '<img src="' + escapeHtml_(c.image) + '" class="comp-thumb" alt="comp">'
+          : '<div class="comp-thumb" style="display:flex;align-items:center;justify-content:center;color:#64748B;font-size:11px;">No Image</div>';
+        return '<button type="button" id="' + modePrefix + '-comp-' + idx + '" class="comp-card" onclick="' +
+          (modePrefix === "photo" ? "selectPhotoComp" : "selectUpcComp") + '(' + idx + ')">' + imgTag +
+          '<div class="comp-price tabular">$' + Number(c.price || 0).toFixed(2) + '</div>' +
+          '<div class="comp-title">' + escapeHtml_(c.title || "eBay Item") + '</div>' +
+          '<div class="comp-cond">' + escapeHtml_(c.condition || "eBay Listing") + '</div></button>';
       }).join("");
-
-      return `
-        <div class="eval-section-title">
-          <span>EBAY SIMILAR COMPS (${comps.length})</span>
-          <span style="font-size:10px; color:var(--text-secondary); text-transform:none;">Tap to Simulate</span>
-        </div>
-        <div class="edit-note" style="margin-top:0; margin-bottom:4px;">${t("compsHint")}</div>
-        <div class="comps-strip">${cards}</div>
-      `;
+      return '<div class="eval-section-title"><span>EBAY SIMILAR COMPS (' + comps.length + ')</span>' +
+        '<span style="font-size:10px;color:var(--text-secondary);text-transform:none;">Tap to Simulate</span></div>' +
+        '<div class="edit-note" style="margin-bottom:4px;">' + t("compsHint") + '</div>' +
+        '<div class="comps-strip">' + cards + '</div>';
     }
 
-    // ==========================================
-    // MODE 1: TAKE A PHOTO + 인터랙티브 Comps 시뮬레이터
-    // ==========================================
     async function onPhotoSelected(input) {
       const file = input.files && input.files[0];
       if (!file) return;
@@ -1073,9 +489,7 @@
         statusEl.textContent = currentLang === "ko"
           ? "✅ 사진 준비 완료! 매입가($)를 입력하거나 바로 [AI 사진 분석 실행]을 누르세요."
           : "✅ Photo ready! Enter asking price ($) or tap [Analyze Photo with AI].";
-      } catch (err) {
-        statusEl.textContent = "❌ " + (err.message || err);
-      }
+      } catch (err) { statusEl.textContent = "❌ " + (err.message || err); }
     }
 
     async function runPhotoAnalysis() {
@@ -1085,16 +499,13 @@
         statusEl.textContent = currentLang === "ko" ? "❌ 먼저 상품 사진을 촬영하거나 선택해 주세요." : "❌ Please take or select a photo first.";
         return;
       }
-
       const askVal = Number(document.getElementById("photoAskingInput").value || 0);
       const btn = document.getElementById("runPhotoBtn");
       btn.disabled = true;
-      card.style.display = "none";
-      card.innerHTML = "";
+      card.style.display = "none"; card.innerHTML = "";
       statusEl.textContent = currentLang === "ko"
         ? "⏳ Resellpro Vision AI 분석 · eBay 유사 매물 사진 조회 · 시트 저장 중..."
         : "⏳ Running Resellpro Vision AI · Fetching eBay Comp Photos · Saving...";
-
       try {
         const res = await postToGas_({
           action: "analyzePhotoItem",
@@ -1103,7 +514,6 @@
           askingPrice: isFinite(askVal) && askVal > 0 ? Number(askVal.toFixed(2)) : 0,
           scannedCode: ""
         });
-
         if (!res || !res.success || !res.data) throw new Error(res && res.error ? res.error : "Invalid response.");
         statusEl.textContent = currentLang === "ko"
           ? "✅ AI 사진 분석 완료 (아래 eBay 매물 사진을 터치해 마진을 비교해 보세요)"
@@ -1113,83 +523,68 @@
         const msg = err && err.message ? err.message : String(err);
         statusEl.textContent = "❌ " + msg;
         card.style.display = "block";
-        card.innerHTML = `<div class="alert-box">${escapeHtml_(msg)}</div>`;
-      } finally {
-        btn.disabled = false;
-      }
+        card.innerHTML = '<div class="alert-box">' + escapeHtml_(msg) + '</div>';
+      } finally { btn.disabled = false; }
     }
 
     function renderPhotoAnalysisResult_(d) {
       const card = document.getElementById("photoResultCard");
       card.style.display = "block";
-
       const conf = Math.max(0, Math.min(100, Number(d.confidence_score || 0)));
       const comps = Array.isArray(d.ebay_comps) ? d.ebay_comps : [];
-
       photoSim = {
         resale: Number(d.ai_est_resale_price || 0),
         ask: Number(d.asking_price || 0),
         shipping: Number(d.calculated_shipping || 8),
-        feeRate: 0.136,
-        fixedFee: 0.30,
-        comps: comps,
-        selectedIdx: -1
+        feeRate: 0.136, fixedFee: 0.30, comps: comps, selectedIdx: -1
       };
-
       const agentLst = d.agent && d.agent.listing ? d.agent.listing : null;
       latestListingDraft = {
         title: agentLst && agentLst.title ? String(agentLst.title) : String(d.item_name || ""),
         description: agentLst && agentLst.description ? String(agentLst.description) : String(d.analysis_summary || "")
       };
+      lastChannelPack = d.channel_pack || (agentLst && agentLst.channel_pack) || null;
 
       const ebayLive = d.ebay_live_data;
       const marketRangeHtml = (ebayLive && ebayLive.count > 0)
-        ? `<div class="meta-line tabular">eBay Active (${ebayLive.count}) · Low $${Number(ebayLive.min).toFixed(2)} / Avg $${Number(ebayLive.avg).toFixed(2)} / High $${Number(ebayLive.max).toFixed(2)}</div>`
-        : `<div class="meta-line">eBay Active: ${escapeHtml_(d.ebay_live_note || "N/A")}</div>`;
-
+        ? '<div class="meta-line tabular">eBay Active (' + ebayLive.count + ') · Low $' + Number(ebayLive.min).toFixed(2) +
+          ' / Median $' + Number(ebayLive.median || ebayLive.avg).toFixed(2) +
+          ' / Avg $' + Number(ebayLive.avg).toFixed(2) +
+          ' / High $' + Number(ebayLive.max).toFixed(2) + '</div>'
+        : '<div class="meta-line">eBay Active: ' + escapeHtml_(d.ebay_live_note || "N/A") + '</div>';
       const thumbSrc = selectedPhotoPayload ? selectedPhotoPayload.dataUrl : "";
+      const priceLabel = d.price_label || t("expectedPrice");
 
-      card.innerHTML = `
-        <div class="result-flex">
-          ${thumbSrc ? `<img src="${thumbSrc}" class="result-thumb" alt="item">` : ""}
-          <div style="flex:1; min-width:0;">
-            <div style="display:inline-block; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.45); color:#6EE7B7; font-size:10.5px; font-weight:800; padding:3px 9px; border-radius:999px;">✓ Vision AI Match · Sheet Saved</div>
-            <div style="color:#fff; font-weight:800; font-size:15px; margin-top:6px; word-break:break-word;">${escapeHtml_(d.item_name || "Unknown")}</div>
-            <div class="meta-line">${escapeHtml_(d.brand || "Unknown")} · ${escapeHtml_(d.category || "General")} · ${escapeHtml_(d.condition || "-")}</div>
-            <div class="meta-line tabular" style="color:var(--accent-gold-bright); font-weight:700;">AI Confidence ${conf}%</div>
-            <div class="conf-bar-wrap"><div class="conf-bar-fill" style="width:${conf}%;"></div></div>
-          </div>
-        </div>
-
-        ${buildCompsHtml_(comps, "photo")}
-
-        <div class="market-gold-card">
-          <div id="photoResaleLabel" style="font-size:11px; color:var(--text-secondary); font-weight:700;">Target Resale Price (AI / eBay Est.)</div>
-          <div id="photoResaleBig" class="market-big-price tabular">$${photoSim.resale.toFixed(2)}</div>
-          ${marketRangeHtml}
-        </div>
-
-        <div class="sim-ask-bar">
-          <div>
-            <div style="font-size:12px; font-weight:800; color:var(--accent-gold-bright);">${t("yourCostLabel")}</div>
-            <div style="font-size:10.5px; color:var(--text-secondary);">실시간 순이익 자동 계산</div>
-          </div>
-          <input type="number" id="photoSimAskInput" class="tabular" step="0.01" min="0" inputmode="decimal" value="${photoSim.ask > 0 ? photoSim.ask.toFixed(2) : ''}" placeholder="0.00" oninput="onPhotoSimAskChange(this.value)">
-        </div>
-
-        <div id="photoSimBannerWrap"></div>
-
-        <div class="eval-section-title"><span>FINANCIAL BREAKDOWN</span></div>
-        <div id="photoSimBreakdown"></div>
-
-        <div class="meta-line" style="margin-top:8px; color:var(--text-primary);">${escapeHtml_(d.analysis_summary || "")}</div>
-
-        <div class="btn-row" style="margin-top:12px;">
-          ${d.ebay_sold_url ? `<a href="${escapeHtml_(d.ebay_sold_url)}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="flex:1; height:42px;">${t("ebaySoldBtn")}</a>` : ""}
-          <button type="button" class="btn-secondary" style="flex:1; height:42px; color:var(--accent-gold-bright);" onclick="copyListingField_('title', 'photoStatusBox')">${t("copyTitleBtn")}</button>
-        </div>
-      `;
-
+      card.innerHTML =
+        '<div class="result-flex">' +
+          (thumbSrc ? '<img src="' + thumbSrc + '" class="result-thumb" alt="item">' : "") +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="display:inline-block;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.45);color:#6EE7B7;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;">✓ Vision AI Match · Sheet Saved</div>' +
+            '<div style="color:#fff;font-weight:800;font-size:15px;margin-top:6px;word-break:break-word;">' + escapeHtml_(d.item_name || "Unknown") + '</div>' +
+            '<div class="meta-line">' + escapeHtml_(d.brand || "Unknown") + ' · ' + escapeHtml_(d.category || "General") + ' · ' + escapeHtml_(d.condition || "-") + '</div>' +
+            '<div class="meta-line tabular" style="color:var(--accent-gold-bright);font-weight:700;">AI Confidence ' + conf + '%</div>' +
+            '<div class="conf-bar-wrap"><div class="conf-bar-fill" style="width:' + conf + '%;"></div></div>' +
+          '</div></div>' +
+        buildCompsHtml_(comps, "photo") +
+        '<div class="market-gold-card">' +
+          '<div id="photoResaleLabel" style="font-size:11px;color:var(--text-secondary);font-weight:700;">' + escapeHtml_(priceLabel) + '</div>' +
+          '<div id="photoResaleBig" class="market-big-price tabular">$' + photoSim.resale.toFixed(2) + '</div>' +
+          marketRangeHtml +
+        '</div>' +
+        '<div class="sim-ask-bar"><div>' +
+          '<div style="font-size:12px;font-weight:800;color:var(--accent-gold-bright);">' + t("yourCostLabel") + '</div>' +
+          '<div style="font-size:10.5px;color:var(--text-secondary);">실시간 순이익 자동 계산</div></div>' +
+          '<input type="number" id="photoSimAskInput" class="tabular" step="0.01" min="0" inputmode="decimal" value="' +
+            (photoSim.ask > 0 ? photoSim.ask.toFixed(2) : "") + '" placeholder="0.00" oninput="onPhotoSimAskChange(this.value)"></div>' +
+        '<div id="photoSimBannerWrap"></div>' +
+        '<div class="eval-section-title"><span>FINANCIAL BREAKDOWN</span></div>' +
+        '<div id="photoSimBreakdown"></div>' +
+        '<div class="meta-line" style="margin-top:8px;color:var(--text-primary);">' + escapeHtml_(d.analysis_summary || "") + '</div>' +
+        buildChannelPackHtml_(lastChannelPack) +
+        '<div class="btn-row" style="margin-top:12px;">' +
+          (d.ebay_sold_url ? '<a href="' + escapeHtml_(d.ebay_sold_url) + '" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="flex:1;height:42px;">' + t("ebaySoldBtn") + '</a>' : "") +
+          '<button type="button" class="btn-secondary" style="flex:1;height:42px;color:var(--accent-gold-bright);" onclick="copyListingField_(\'title\', \'photoStatusBox\')">' + t("copyTitleBtn") + '</button>' +
+        '</div>';
       updatePhotoSimUI_();
     }
 
@@ -1197,142 +592,122 @@
       if (!photoSim.comps[idx]) return;
       photoSim.selectedIdx = idx;
       photoSim.resale = Number(photoSim.comps[idx].price || 0);
-
       document.querySelectorAll("#photoResultCard .comp-card").forEach(function(el, i) {
         el.classList.toggle("selected", i === idx);
       });
-
       const lbl = document.getElementById("photoResaleLabel");
       if (lbl) lbl.textContent = "Selected eBay Comp Price (#" + (idx + 1) + ")";
       updatePhotoSimUI_();
     }
-
     function onPhotoSimAskChange(val) {
       const n = Number(val);
       photoSim.ask = (isFinite(n) && n >= 0) ? n : 0;
       updatePhotoSimUI_();
     }
-
     function updatePhotoSimUI_() {
       const m = calcProfitMetrics_(photoSim.resale, photoSim.ask, photoSim.shipping, photoSim.feeRate, photoSim.fixedFee);
       const bigEl = document.getElementById("photoResaleBig");
       if (bigEl) bigEl.textContent = "$" + m.resale.toFixed(2);
-
       const bannerWrap = document.getElementById("photoSimBannerWrap");
       if (bannerWrap) {
-        bannerWrap.innerHTML = `
-          <div class="max-buy-banner ${m.bannerCls}">
-            <div>
-              <div class="banner-kicker">Recommended Max Buy Price</div>
-              <div class="banner-price tabular">$${m.maxBuy.toFixed(2)}</div>
-            </div>
-            <div class="banner-decision-pill" style="background:${m.pillBg};">
-              <div>${escapeHtml_(m.decision)}</div>
-              <div class="banner-roi tabular">${m.ask > 0 ? m.roi + "% ROI" : "COST?"}</div>
-            </div>
-          </div>
-        `;
+        bannerWrap.innerHTML =
+          '<div class="max-buy-banner ' + m.bannerCls + '"><div>' +
+          '<div class="banner-kicker">Recommended Max Buy Price</div>' +
+          '<div class="banner-price tabular">$' + m.maxBuy.toFixed(2) + '</div></div>' +
+          '<div class="banner-decision-pill" style="background:' + m.pillBg + ';">' +
+          '<div>' + escapeHtml_(m.decision) + '</div>' +
+          '<div class="banner-roi tabular">' + (m.ask > 0 ? m.roi + "% ROI" : "COST?") + '</div></div></div>';
       }
-
       const bd = document.getElementById("photoSimBreakdown");
       if (bd) {
-        bd.innerHTML = `
-          <div class="kv-row"><span class="kv-label">Target Resale Price</span><span class="kv-val tabular">$${m.resale.toFixed(2)}</span></div>
-          <div class="kv-row"><span class="kv-label">Your Buy Cost</span><span class="kv-val tabular">$${m.ask.toFixed(2)}</span></div>
-          <div class="kv-row"><span class="kv-label">eBay Fees (13.6% + $0.30)</span><span class="kv-val tabular">-$${m.fees.toFixed(2)}</span></div>
-          <div class="kv-row"><span class="kv-label">Est. Shipping</span><span class="kv-val tabular">-$${m.shipping.toFixed(2)}</span></div>
-          <div class="kv-row"><span class="kv-label">Est. Net Profit</span><span class="kv-val tabular" style="font-size:15px; color:${m.profit >= 0 ? 'var(--status-buy)' : 'var(--status-pass)'};">${m.profit >= 0 ? '+' : ''}$${m.profit.toFixed(2)}</span></div>
-        `;
+        bd.innerHTML =
+          '<div class="kv-row"><span class="kv-label">' + t("expectedPrice") + '</span><span class="kv-val tabular">$' + m.resale.toFixed(2) + '</span></div>' +
+          '<div class="kv-row"><span class="kv-label">Your Buy Cost</span><span class="kv-val tabular">$' + m.ask.toFixed(2) + '</span></div>' +
+          '<div class="kv-row"><span class="kv-label">eBay Fees (13.6% + $0.30)</span><span class="kv-val tabular">-$' + m.fees.toFixed(2) + '</span></div>' +
+          '<div class="kv-row"><span class="kv-label">Est. Shipping</span><span class="kv-val tabular">-$' + m.shipping.toFixed(2) + '</span></div>' +
+          '<div class="kv-row"><span class="kv-label">Est. Net Profit</span><span class="kv-val tabular" style="font-size:15px;color:' +
+            (m.profit >= 0 ? "var(--status-buy)" : "var(--status-pass)") + ';">' +
+            (m.profit >= 0 ? "+" : "") + "$" + m.profit.toFixed(2) + '</span></div>';
       }
     }
 
-    // ==========================================
-    // MODE 2: UPC SCANNER + 인터랙티브 Comps 시뮬레이터
-    // ==========================================
     function createEmptyLookupState() {
-      return {
-        upc: "", found: false, isUrl: false, url: "", image: "", category: "",
-        priceSource: "NONE", originalTitle: "", originalBrand: "", originalAvgPrice: null,
-        userAdjustedTitle: "", userAdjustedBrand: "", userAdjustedPrice: null, isPriceEdited: false
-      };
+      return { upc:"", found:false, isUrl:false, url:"", image:"", category:"", priceSource:"NONE",
+        originalTitle:"", originalBrand:"", originalAvgPrice:null,
+        userAdjustedTitle:"", userAdjustedBrand:"", userAdjustedPrice:null, isPriceEdited:false };
     }
-
     function detectPriceSource_(product) {
       if (!product || !product.found || product.isUrl) return "NONE";
-      const hasPrice = product.avgPrice !== undefined && product.avgPrice !== null && product.avgPrice !== "" && !isNaN(Number(product.avgPrice)) && Number(product.avgPrice) > 0;
+      const hasPrice = product.avgPrice !== undefined && product.avgPrice !== null && product.avgPrice !== "" &&
+        !isNaN(Number(product.avgPrice)) && Number(product.avgPrice) > 0;
       if (!hasPrice) return "NONE";
-      if (String(product.brand || "").trim() === "eBay 확인됨") return "EBAY_BROWSE_API";
-      return "UPCITEMDB";
+      return String(product.brand || "").trim() === "eBay 확인됨" ? "EBAY_BROWSE_API" : "UPCITEMDB";
     }
-
     function syncLookupStateFromResponse(code, product) {
       const cleanCode = String(code || (product && product.code) || "").trim();
       const p = product || {};
-      const parsedAvg = (p.avgPrice !== undefined && p.avgPrice !== null && p.avgPrice !== "" && !isNaN(Number(p.avgPrice)) && Number(p.avgPrice) > 0)
-        ? Number(Number(p.avgPrice).toFixed(2)) : null;
-
+      const parsedAvg = (p.avgPrice !== undefined && p.avgPrice !== null && p.avgPrice !== "" &&
+        !isNaN(Number(p.avgPrice)) && Number(p.avgPrice) > 0) ? Number(Number(p.avgPrice).toFixed(2)) : null;
       upcLookupState = {
         upc: cleanCode, found: Boolean(p.found), isUrl: Boolean(p.isUrl),
         url: p.url ? String(p.url) : "", image: p.image ? String(p.image) : "",
         category: p.category ? String(p.category) : "", priceSource: detectPriceSource_(p),
         originalTitle: p.title ? String(p.title) : "", originalBrand: p.brand ? String(p.brand) : "",
-        originalAvgPrice: parsedAvg, userAdjustedTitle: p.title ? String(p.title) : "",
-        userAdjustedBrand: p.brand ? String(p.brand) : "", userAdjustedPrice: parsedAvg, isPriceEdited: false
+        originalAvgPrice: parsedAvg,
+        userAdjustedTitle: p.title ? String(p.title) : "",
+        userAdjustedBrand: p.brand ? String(p.brand) : "",
+        userAdjustedPrice: parsedAvg, isPriceEdited: false
       };
     }
-
-    function onEditProductTitle(value) { upcLookupState.userAdjustedTitle = String(value || ""); }
-    function onEditProductBrand(value) { upcLookupState.userAdjustedBrand = String(value || ""); }
-    function onEditProductPrice(value) {
-      const trimmed = String(value ?? "").trim();
-      if (trimmed === "") { upcLookupState.userAdjustedPrice = null; upcLookupState.isPriceEdited = true; return; }
-      const num = Number(trimmed);
+    function onEditProductTitle(v) { upcLookupState.userAdjustedTitle = String(v || ""); }
+    function onEditProductBrand(v) { upcLookupState.userAdjustedBrand = String(v || ""); }
+    function onEditProductPrice(v) {
+      const s = String(v ?? "").trim();
+      if (s === "") { upcLookupState.userAdjustedPrice = null; upcLookupState.isPriceEdited = true; return; }
+      const num = Number(s);
       if (!isNaN(num) && num >= 0) {
         upcLookupState.userAdjustedPrice = Number(num.toFixed(2));
         upcLookupState.isPriceEdited = upcLookupState.originalAvgPrice !== upcLookupState.userAdjustedPrice;
       }
     }
-
-    function getEffectivePrice() { return upcLookupState.isPriceEdited ? upcLookupState.userAdjustedPrice : upcLookupState.originalAvgPrice; }
-
+    function getEffectivePrice() {
+      return upcLookupState.isPriceEdited ? upcLookupState.userAdjustedPrice : upcLookupState.originalAvgPrice;
+    }
     function getAiEvaluationCandidatePayload() {
       const effectivePrice = getEffectivePrice();
       return {
         upc: upcLookupState.upc, found: upcLookupState.found, category: upcLookupState.category,
-        image: upcLookupState.image, title: upcLookupState.userAdjustedTitle || upcLookupState.originalTitle,
-        brand: upcLookupState.userAdjustedBrand || upcLookupState.originalBrand, price: effectivePrice,
+        image: upcLookupState.image,
+        title: upcLookupState.userAdjustedTitle || upcLookupState.originalTitle,
+        brand: upcLookupState.userAdjustedBrand || upcLookupState.originalBrand,
+        price: effectivePrice,
         pricing: {
-          originalAvgPrice: upcLookupState.originalAvgPrice, priceSource: upcLookupState.priceSource,
-          userAdjustedPrice: effectivePrice, isPriceEdited: upcLookupState.isPriceEdited,
+          originalAvgPrice: upcLookupState.originalAvgPrice,
+          priceSource: upcLookupState.priceSource,
+          userAdjustedPrice: effectivePrice,
+          isPriceEdited: upcLookupState.isPriceEdited,
           priceBasis: upcLookupState.priceSource === "EBAY_BROWSE_API" ? "EBAY_CURRENT_ACTIVE_LISTING_AVG"
             : (upcLookupState.priceSource === "UPCITEMDB" ? "UPCITEMDB_REFERENCE_PRICE" : "NONE")
-        },
-        original: { title: upcLookupState.originalTitle, brand: upcLookupState.originalBrand, avgPrice: upcLookupState.originalAvgPrice, priceSource: upcLookupState.priceSource }
+        }
       };
     }
-
     function selectProductCondition(cond) {
       selectedProductCondition = cond;
       document.querySelectorAll("#conditionChips .cond-chip").forEach(function(btn) {
         btn.classList.toggle("active", btn.getAttribute("data-cond") === cond);
       });
     }
-
     function setLog(msg) { document.getElementById("scannerLog").textContent = msg; }
     function setEvalLog(msg) { document.getElementById("evalStatusBox").textContent = msg; }
-
     function hideEvalResultCard() {
       latestUpcEvalSnapshot = null;
       const card = document.getElementById("evalResultCard");
-      card.style.display = "none";
-      card.innerHTML = "";
+      card.style.display = "none"; card.innerHTML = "";
     }
-
     function hideResultCard() {
       upcLookupState = createEmptyLookupState();
       const card = document.getElementById("upcResultCard");
-      card.style.display = "none";
-      card.innerHTML = "";
+      card.style.display = "none"; card.innerHTML = "";
       hideEvalResultCard();
     }
 
@@ -1340,58 +715,45 @@
       syncLookupStateFromResponse(code, product);
       hideEvalResultCard();
       setEvalLog(t("evalReady"));
-
       const card = document.getElementById("upcResultCard");
       card.style.display = "block";
-
       if (product && product.isUrl) {
-        card.innerHTML = `<div style="color:var(--status-buy); font-weight:700;">🔗 URL Detected</div><a href="${escapeHtml_(product.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-gold-bright); word-break:break-all; display:inline-block; margin-top:6px;">${escapeHtml_(product.url)}</a>`;
+        card.innerHTML = '<div style="color:var(--status-buy);font-weight:700;">🔗 URL Detected</div>' +
+          '<a href="' + escapeHtml_(product.url) + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent-gold-bright);word-break:break-all;display:inline-block;margin-top:6px;">' +
+          escapeHtml_(product.url) + '</a>';
         return;
       }
-
-      const thumbHtml = upcLookupState.image ? `<img src="${escapeHtml_(upcLookupState.image)}" class="result-thumb" alt="product">` : "";
-      let priceDisplayHtml = `<div class="meta-line">Price Data: None</div>`;
+      const thumbHtml = upcLookupState.image
+        ? '<img src="' + escapeHtml_(upcLookupState.image) + '" class="result-thumb" alt="product">' : "";
+      let priceHtml = '<div class="meta-line">Price Data: None</div>';
       if (upcLookupState.priceSource === "EBAY_BROWSE_API" && upcLookupState.originalAvgPrice !== null) {
-        priceDisplayHtml = `<div class="meta-line tabular" style="color:var(--accent-gold-bright); font-weight:700;">eBay Current Average: $${upcLookupState.originalAvgPrice.toFixed(2)}</div>`;
+        priceHtml = '<div class="meta-line tabular" style="color:var(--accent-gold-bright);font-weight:700;">eBay Current Average: $' +
+          upcLookupState.originalAvgPrice.toFixed(2) + '</div>';
       } else if (upcLookupState.priceSource === "UPCITEMDB" && upcLookupState.originalAvgPrice !== null) {
-        priceDisplayHtml = `<div class="meta-line tabular" style="color:var(--status-maybe); font-weight:700;">UPCitemdb Reference: $${upcLookupState.originalAvgPrice.toFixed(2)}</div>`;
+        priceHtml = '<div class="meta-line tabular" style="color:var(--status-maybe);font-weight:700;">UPCitemdb Reference: $' +
+          upcLookupState.originalAvgPrice.toFixed(2) + '</div>';
       }
-
-      const headerBadge = product && product.found
-        ? `<div style="color:var(--status-buy); font-weight:800; font-size:11.5px;">✓ UPC MATCHED · ${escapeHtml_(upcLookupState.upc)}</div>`
-        : `<div style="color:var(--status-maybe); font-weight:800; font-size:11.5px;">! NO UPC RECORD · ${escapeHtml_(upcLookupState.upc)}</div>`;
-
-      const priceInputDefault = upcLookupState.originalAvgPrice !== null ? upcLookupState.originalAvgPrice.toFixed(2) : "";
-
-      card.innerHTML = `
-        <div class="result-flex">
-          ${thumbHtml}
-          <div style="flex:1; min-width:0;">
-            ${headerBadge}
-            <div style="color:var(--text-primary); font-weight:700; font-size:14px; margin-top:4px; word-break:break-word;">${escapeHtml_(upcLookupState.originalTitle || "No title found")}</div>
-            <div class="meta-line">Brand: ${escapeHtml_(upcLookupState.originalBrand || "N/A")} · ${escapeHtml_(upcLookupState.category || "General")}</div>
-            ${priceDisplayHtml}
-          </div>
-        </div>
-
-        <div class="edit-box">
-          <div style="color:var(--text-primary); font-weight:700; font-size:12px;">${currentLang === "ko" ? "상품 정보 확인 및 보정" : "Verify / Edit Item Details"}</div>
-          <div class="edit-grid">
-            <div>
-              <label class="label">${currentLang === "ko" ? "상품명 (수정 가능)" : "Product Title (Editable)"}</label>
-              <input type="text" class="input" value="${escapeHtml_(upcLookupState.userAdjustedTitle)}" oninput="onEditProductTitle(this.value)">
-            </div>
-            <div>
-              <label class="label">${currentLang === "ko" ? "브랜드 (수정 가능)" : "Brand (Editable)"}</label>
-              <input type="text" class="input" value="${escapeHtml_(upcLookupState.userAdjustedBrand)}" oninput="onEditProductBrand(this.value)">
-            </div>
-            <div>
-              <label class="label">User Adjusted Reference Price ($)</label>
-              <input type="number" step="0.01" min="0" inputmode="decimal" class="input tabular" value="${escapeHtml_(priceInputDefault)}" oninput="onEditProductPrice(this.value)">
-            </div>
-          </div>
-        </div>
-      `;
+      const badge = product && product.found
+        ? '<div style="color:var(--status-buy);font-weight:800;font-size:11.5px;">✓ UPC MATCHED · ' + escapeHtml_(upcLookupState.upc) + '</div>'
+        : '<div style="color:var(--status-maybe);font-weight:800;font-size:11.5px;">! NO UPC RECORD · ' + escapeHtml_(upcLookupState.upc) + '</div>';
+      const priceDefault = upcLookupState.originalAvgPrice !== null ? upcLookupState.originalAvgPrice.toFixed(2) : "";
+      card.innerHTML =
+        '<div class="result-flex">' + thumbHtml +
+          '<div style="flex:1;min-width:0;">' + badge +
+            '<div style="font-weight:700;font-size:14px;margin-top:4px;word-break:break-word;">' + escapeHtml_(upcLookupState.originalTitle || "No title found") + '</div>' +
+            '<div class="meta-line">Brand: ' + escapeHtml_(upcLookupState.originalBrand || "N/A") + ' · ' + escapeHtml_(upcLookupState.category || "General") + '</div>' +
+            priceHtml +
+          '</div></div>' +
+        '<div class="edit-box">' +
+          '<div style="font-weight:700;font-size:12px;">' + (currentLang === "ko" ? "상품 정보 확인 및 보정" : "Verify / Edit Item Details") + '</div>' +
+          '<div class="edit-grid">' +
+            '<div><label class="label">' + (currentLang === "ko" ? "상품명 (수정 가능)" : "Product Title (Editable)") + '</label>' +
+              '<input type="text" class="input" value="' + escapeHtml_(upcLookupState.userAdjustedTitle) + '" oninput="onEditProductTitle(this.value)"></div>' +
+            '<div><label class="label">' + (currentLang === "ko" ? "브랜드 (수정 가능)" : "Brand (Editable)") + '</label>' +
+              '<input type="text" class="input" value="' + escapeHtml_(upcLookupState.userAdjustedBrand) + '" oninput="onEditProductBrand(this.value)"></div>' +
+            '<div><label class="label">User Adjusted Reference Price ($)</label>' +
+              '<input type="number" step="0.01" min="0" inputmode="decimal" class="input tabular" value="' + escapeHtml_(priceDefault) + '" oninput="onEditProductPrice(this.value)"></div>' +
+          '</div></div>';
     }
 
     async function runAiEvaluationFromUpc() {
@@ -1404,19 +766,16 @@
         setEvalLog(currentLang === "ko" ? "❌ 상품 상태(PRODUCT CONDITION)를 선택해 주세요." : "❌ Please select a Product Condition.");
         return;
       }
-
       const rawAsking = document.getElementById("askingPriceInput").value.trim();
       const askingNum = Number(rawAsking);
       if (rawAsking === "" || !isFinite(askingNum) || askingNum <= 0) {
         setEvalLog(currentLang === "ko" ? "❌ 0보다 큰 매입가(Asking Price)를 입력해 주세요." : "❌ Please enter a valid Asking Price (> 0).");
         return;
       }
-
       const btn = document.getElementById("runEvalBtn");
       btn.disabled = true;
       hideEvalResultCard();
       setEvalLog(currentLang === "ko" ? "⏳ Resellpro AI 수익성 분석 및 eBay 매물 조회 중..." : "⏳ Analyzing profit & fetching eBay comps...");
-
       try {
         const data = await postToGas_({
           action: "evaluateUpcItem",
@@ -1424,9 +783,7 @@
           category: candidate.category, condition: selectedProductCondition,
           askingPrice: Number(askingNum.toFixed(2)), pricing: candidate.pricing
         });
-
         if (!data || !data.success || !data.agent) throw new Error(data && data.error ? data.error : "Evaluation failed.");
-
         setEvalLog(currentLang === "ko" ? "✅ Resellpro AI 분석 완료 (매물 사진을 터치해 마진을 시뮬레이션해 보세요)" : "✅ Analysis Complete (Tap any eBay comp photo to simulate profit)");
         renderAgentEvaluationResult(data.agent, Number(askingNum.toFixed(2)), candidate, data.ebayComps || []);
       } catch (err) {
@@ -1434,84 +791,70 @@
         setEvalLog("❌ " + msg);
         const card = document.getElementById("evalResultCard");
         card.style.display = "block";
-        card.innerHTML = `<div class="alert-box">${escapeHtml_(msg)}</div>`;
-      } finally {
-        btn.disabled = false;
-      }
+        card.innerHTML = '<div class="alert-box">' + escapeHtml_(msg) + '</div>';
+      } finally { btn.disabled = false; }
     }
 
     function renderAgentEvaluationResult(agent, askingPrice, candidate, comps) {
       const card = document.getElementById("evalResultCard");
       card.style.display = "block";
-
-      const prod = agent.product || {}, mkt = agent.market || {}, fin = agent.financial || {}, dec = agent.decision || {}, lst = agent.listing || {}, meta = agent.meta || {};
-      const hasAgentSalePrice = meta.price_source && meta.price_source !== "NONE" && Number(fin.suggested_sale_price) > 0;
+      const prod = agent.product || {}, mkt = agent.market || {}, fin = agent.financial || {},
+            dec = agent.decision || {}, lst = agent.listing || {}, meta = agent.meta || {};
+      const hasPrice = meta.price_source && meta.price_source !== "NONE" && Number(fin.suggested_sale_price) > 0;
       const ebayFailed = meta.current_market_available === false;
       const searchQueryText = meta.search_query || candidate.title || candidate.upc || "";
-      const ebaySoldDirectUrl = "https://www.ebay.com/sch/i.html?_nkw=" + encodeURIComponent(searchQueryText) + "&LH_Complete=1&LH_Sold=1";
-
-      latestListingDraft = {
-        title: lst.title ? String(lst.title) : "",
-        description: lst.description ? String(lst.description) : ""
-      };
-
+      const soldUrl = "https://www.ebay.com/sch/i.html?_nkw=" + encodeURIComponent(searchQueryText) + "&LH_Complete=1&LH_Sold=1";
+      latestListingDraft = { title: lst.title ? String(lst.title) : "", description: lst.description ? String(lst.description) : "" };
+      lastChannelPack = lst.channel_pack || null;
       upcSim = {
-        resale: hasAgentSalePrice ? Number(fin.suggested_sale_price || 0) : 0,
+        resale: hasPrice ? Number(fin.suggested_sale_price || 0) : 0,
         ask: Number(askingPrice || 0),
         shipping: Number(fin.shipping_cost || 12),
-        feeRate: 0.136,
-        fixedFee: 0.30,
-        comps: Array.isArray(comps) ? comps : [],
-        selectedIdx: -1
+        feeRate: 0.136, fixedFee: 0.30,
+        comps: Array.isArray(comps) ? comps : [], selectedIdx: -1
       };
-
       latestUpcEvalSnapshot = {
         action: "saveUpcAppraisal",
         upc: candidate.upc || "", title: prod.name || candidate.title || "",
-        brand: prod.brand || candidate.brand || "Unknown", category: prod.category || candidate.category || "General",
+        brand: prod.brand || candidate.brand || "Unknown",
+        category: prod.category || candidate.category || "General",
         condition: prod.condition || selectedProductCondition || "", confidence: "N/A",
         askingPrice: Number(askingPrice), suggestedSalePrice: upcSim.resale,
-        ebayFee: hasAgentSalePrice ? Number(fin.ebay_fee || 0) : 0, shippingCost: upcSim.shipping,
-        maxBuyPrice: hasAgentSalePrice ? Number(fin.max_buy_price || 0) : 0, estimatedProfit: hasAgentSalePrice ? Number(fin.estimated_profit || 0) : 0,
-        roi: hasAgentSalePrice ? Number(fin.roi || 0) : 0, decision: dec.result || "PASS",
-        grade: (dec.result === "BUY") ? "A" : ((dec.result === "MAYBE") ? "B" : "C"),
+        ebayFee: hasPrice ? Number(fin.ebay_fee || 0) : 0, shippingCost: upcSim.shipping,
+        maxBuyPrice: hasPrice ? Number(fin.max_buy_price || 0) : 0,
+        estimatedProfit: hasPrice ? Number(fin.estimated_profit || 0) : 0,
+        roi: hasPrice ? Number(fin.roi || 0) : 0, decision: dec.result || "PASS",
+        grade: dec.result === "BUY" ? "A" : (dec.result === "MAYBE" ? "B" : "C"),
         reason: dec.reason || "", searchQuery: searchQueryText, imageUrl: candidate.image || "",
         ebayLiveAvg: !ebayFailed && Number(mkt.current_avg) > 0 ? Number(mkt.current_avg) : ""
       };
-
-      card.innerHTML = `
-        ${buildCompsHtml_(upcSim.comps, "upc")}
-
-        <div class="sim-ask-bar">
-          <div>
-            <div style="font-size:12px; font-weight:800; color:var(--accent-gold-bright);">${t("yourCostLabel")}</div>
-            <div id="upcSimLabel" style="font-size:10.5px; color:var(--text-secondary);">판매가 기준 실시간 계산</div>
-          </div>
-          <input type="number" id="upcSimAskInput" class="tabular" step="0.01" min="0" inputmode="decimal" value="${upcSim.ask.toFixed(2)}" oninput="onUpcSimAskChange(this.value)">
-        </div>
-
-        <div id="upcSimBannerWrap"></div>
-        <div class="meta-line" style="color:var(--text-primary); margin-bottom:10px;">${escapeHtml_(dec.reason || "")}</div>
-
-        <div class="btn-row" style="margin-bottom:12px;">
-          <button type="button" id="saveSheetBtn" class="btn-sheet-save" onclick="saveUpcResultToSheet()">${t("saveSheetBtn")}</button>
-          <a href="${escapeHtml_(ebaySoldDirectUrl)}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="height:44px; padding:0 12px;">${t("ebaySoldBtn")}</a>
-        </div>
-
-        <div class="eval-section-title"><span>MARKET & FINANCIALS</span></div>
-        ${ebayFailed ? `<div class="warn-box">⚠️ No eBay active listings found (${escapeHtml_(searchQueryText)})</div>` : `<div class="kv-row"><span class="kv-label">eBay Active (${Number(mkt.current_listing_count || 0)})</span><span class="kv-val tabular">$${Number(mkt.current_low || 0).toFixed(2)} / $${Number(mkt.current_avg || 0).toFixed(2)} / $${Number(mkt.current_high || 0).toFixed(2)}</span></div>`}
-        <div id="upcSimBreakdown"></div>
-
-        <div class="eval-section-title">
-          <span>LISTING STUDIO · eBay DRAFT</span>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-mini" onclick="copyListingField_('title', 'evalStatusBox')">${t("copyTitleShort")}</button>
-            <button type="button" class="btn-mini" onclick="copyListingField_('desc', 'evalStatusBox')">${t("copyDescShort")}</button>
-          </div>
-        </div>
-        <div class="listing-box"><b>Title:</b> ${escapeHtml_(lst.title || "-")}\n\n<b>Description:</b>\n${escapeHtml_(lst.description || "-")}</div>
-      `;
-
+      card.innerHTML =
+        buildCompsHtml_(upcSim.comps, "upc") +
+        '<div class="sim-ask-bar"><div>' +
+          '<div style="font-size:12px;font-weight:800;color:var(--accent-gold-bright);">' + t("yourCostLabel") + '</div>' +
+          '<div id="upcSimLabel" style="font-size:10.5px;color:var(--text-secondary);">' + t("expectedPrice") + '</div></div>' +
+          '<input type="number" id="upcSimAskInput" class="tabular" step="0.01" min="0" inputmode="decimal" value="' +
+            upcSim.ask.toFixed(2) + '" oninput="onUpcSimAskChange(this.value)"></div>' +
+        '<div id="upcSimBannerWrap"></div>' +
+        '<div class="meta-line" style="color:var(--text-primary);margin-bottom:10px;">' + escapeHtml_(dec.reason || "") + '</div>' +
+        '<div class="btn-row" style="margin-bottom:12px;">' +
+          '<button type="button" id="saveSheetBtn" class="btn-sheet-save" onclick="saveUpcResultToSheet()">' + t("saveSheetBtn") + '</button>' +
+          '<a href="' + escapeHtml_(soldUrl) + '" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="height:44px;padding:0 12px;">' + t("ebaySoldBtn") + '</a></div>' +
+        '<div class="eval-section-title"><span>MARKET & FINANCIALS</span></div>' +
+        (ebayFailed
+          ? '<div class="warn-box">⚠️ No eBay active listings found (' + escapeHtml_(searchQueryText) + ')</div>'
+          : '<div class="kv-row"><span class="kv-label">eBay Active (' + Number(mkt.current_listing_count || 0) + ')</span>' +
+            '<span class="kv-val tabular">$' + Number(mkt.current_low || 0).toFixed(2) +
+            ' / Median $' + Number(mkt.current_median || mkt.current_avg || 0).toFixed(2) +
+            ' / $' + Number(mkt.current_high || 0).toFixed(2) + '</span></div>') +
+        '<div id="upcSimBreakdown"></div>' +
+        buildChannelPackHtml_(lastChannelPack) +
+        '<div class="eval-section-title"><span>LISTING STUDIO · eBay DRAFT</span>' +
+          '<div style="display:flex;gap:6px;">' +
+          '<button type="button" class="btn-mini" onclick="copyListingField_(\'title\', \'evalStatusBox\')">' + t("copyTitleShort") + '</button>' +
+          '<button type="button" class="btn-mini" onclick="copyListingField_(\'desc\', \'evalStatusBox\')">' + t("copyDescShort") + '</button></div></div>' +
+        '<div class="listing-box"><b>Title:</b> ' + escapeHtml_(lst.title || "-") +
+          '\n\n<b>Description:</b>\n' + escapeHtml_(lst.description || "-") + '</div>';
       updateUpcSimUI_();
     }
 
@@ -1519,25 +862,20 @@
       if (!upcSim.comps[idx]) return;
       upcSim.selectedIdx = idx;
       upcSim.resale = Number(upcSim.comps[idx].price || 0);
-
       document.querySelectorAll("#evalResultCard .comp-card").forEach(function(el, i) {
         el.classList.toggle("selected", i === idx);
       });
-
       const lbl = document.getElementById("upcSimLabel");
       if (lbl) lbl.textContent = "선택 매물 #" + (idx + 1) + " ($" + upcSim.resale.toFixed(2) + ") 기준";
       updateUpcSimUI_();
     }
-
     function onUpcSimAskChange(val) {
       const n = Number(val);
       upcSim.ask = (isFinite(n) && n >= 0) ? n : 0;
       updateUpcSimUI_();
     }
-
     function updateUpcSimUI_() {
       const m = calcProfitMetrics_(upcSim.resale, upcSim.ask, upcSim.shipping, upcSim.feeRate, upcSim.fixedFee);
-
       if (latestUpcEvalSnapshot) {
         latestUpcEvalSnapshot.askingPrice = m.ask;
         latestUpcEvalSnapshot.suggestedSalePrice = m.resale;
@@ -1548,38 +886,28 @@
         latestUpcEvalSnapshot.roi = m.roi;
         latestUpcEvalSnapshot.decision = m.decision;
       }
-
       const bannerWrap = document.getElementById("upcSimBannerWrap");
       if (bannerWrap) {
-        bannerWrap.innerHTML = `
-          <div class="max-buy-banner ${m.bannerCls}">
-            <div>
-              <div class="banner-kicker">Recommended Max Buy Price</div>
-              <div class="banner-price tabular">${m.resale > 0 ? "$" + m.maxBuy.toFixed(2) : "N/A"}</div>
-            </div>
-            <div class="banner-decision-pill" style="background:${m.pillBg};">
-              <div>${escapeHtml_(m.decision)}</div>
-              <div class="banner-roi tabular">${m.resale > 0 && m.ask > 0 ? m.roi + "% ROI" : "N/A"}</div>
-            </div>
-          </div>
-        `;
+        bannerWrap.innerHTML =
+          '<div class="max-buy-banner ' + m.bannerCls + '"><div>' +
+          '<div class="banner-kicker">Recommended Max Buy Price</div>' +
+          '<div class="banner-price tabular">' + (m.resale > 0 ? "$" + m.maxBuy.toFixed(2) : "N/A") + '</div></div>' +
+          '<div class="banner-decision-pill" style="background:' + m.pillBg + ';">' +
+          '<div>' + escapeHtml_(m.decision) + '</div>' +
+          '<div class="banner-roi tabular">' + (m.resale > 0 && m.ask > 0 ? m.roi + "% ROI" : "N/A") + '</div></div></div>';
       }
-
       const bd = document.getElementById("upcSimBreakdown");
       if (bd) {
-        if (m.resale <= 0) {
-          bd.innerHTML = `<div class="warn-box">⚠️ No market price basis available.</div>`;
-        } else {
-          bd.innerHTML = `
-            <div class="kv-row"><span class="kv-label">Target Sale Price</span><span class="kv-val tabular">$${m.resale.toFixed(2)}</span></div>
-            <div class="kv-row"><span class="kv-label">Your Buy Cost</span><span class="kv-val tabular">$${m.ask.toFixed(2)}</span></div>
-            <div class="kv-row"><span class="kv-label">eBay Fee / Shipping</span><span class="kv-val tabular">-$${m.fees.toFixed(2)} / -$${m.shipping.toFixed(2)}</span></div>
-            <div class="kv-row"><span class="kv-label">Est. Net Profit</span><span class="kv-val tabular" style="font-size:15px; color:${m.profit >= 0 ? 'var(--status-buy)' : 'var(--status-pass)'};">${m.profit >= 0 ? '+' : ''}$${m.profit.toFixed(2)}</span></div>
-          `;
-        }
+        bd.innerHTML = m.resale <= 0
+          ? '<div class="warn-box">⚠️ No market price basis available.</div>'
+          : '<div class="kv-row"><span class="kv-label">' + t("expectedPrice") + '</span><span class="kv-val tabular">$' + m.resale.toFixed(2) + '</span></div>' +
+            '<div class="kv-row"><span class="kv-label">Your Buy Cost</span><span class="kv-val tabular">$' + m.ask.toFixed(2) + '</span></div>' +
+            '<div class="kv-row"><span class="kv-label">eBay Fee / Shipping</span><span class="kv-val tabular">-$' + m.fees.toFixed(2) + ' / -$' + m.shipping.toFixed(2) + '</span></div>' +
+            '<div class="kv-row"><span class="kv-label">Est. Net Profit</span><span class="kv-val tabular" style="font-size:15px;color:' +
+              (m.profit >= 0 ? "var(--status-buy)" : "var(--status-pass)") + ';">' +
+              (m.profit >= 0 ? "+" : "") + "$" + m.profit.toFixed(2) + '</span></div>';
       }
     }
-
     async function saveUpcResultToSheet() {
       if (!latestUpcEvalSnapshot) return;
       const btn = document.getElementById("saveSheetBtn");
@@ -1587,19 +915,18 @@
       try {
         const res = await postToGas_(latestUpcEvalSnapshot);
         if (!res || !res.success) throw new Error(res && res.error ? res.error : "Save failed.");
-        setEvalLog(`✅ Saved to ${res.sheetName || "Mobile_AI_Appraisals"} (${res.savedAt || ""})`);
+        setEvalLog("✅ Saved to " + (res.sheetName || "Mobile_AI_Appraisals") + " (" + (res.savedAt || "") + ")");
         if (btn) btn.textContent = t("savedSheet");
       } catch (err) {
         setEvalLog("❌ " + (err && err.message ? err.message : err));
         if (btn) { btn.disabled = false; btn.textContent = t("saveSheetBtn"); }
       }
     }
-
     function getSupportedUpcFormats() {
       if (typeof Html5QrcodeSupportedFormats === "undefined") return undefined;
-      return [Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E, Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8];
+      return [Html5QrcodeSupportedFormats.UPC_A, Html5QrcodeSupportedFormats.UPC_E,
+              Html5QrcodeSupportedFormats.EAN_13, Html5QrcodeSupportedFormats.EAN_8];
     }
-
     async function startUpcScanner() {
       if (typeof Html5Qrcode === "undefined") { setLog("❌ Scanner library failed to load."); return; }
       await stopUpcScanner();
@@ -1607,21 +934,19 @@
       hideResultCard();
       document.getElementById("scannerWrapper").style.display = "block";
       setLog(currentLang === "ko" ? "⏳ 카메라 실행 중..." : "⏳ Starting camera...");
-
       const formats = getSupportedUpcFormats();
-      const configObj = formats ? { formatsToSupport: formats, experimentalFeatures: { useBarCodeDetectorIfSupported: true } } : { experimentalFeatures: { useBarCodeDetectorIfSupported: true } };
-
+      const configObj = formats
+        ? { formatsToSupport: formats, experimentalFeatures: { useBarCodeDetectorIfSupported: true } }
+        : { experimentalFeatures: { useBarCodeDetectorIfSupported: true } };
       try {
         upcScannerInstance = new Html5Qrcode("upc-reader", configObj);
         await upcScannerInstance.start(
           { facingMode: "environment" },
-          {
-            fps: 15,
-            qrbox: function(w, h) { return { width: Math.min(480, Math.max(260, Math.floor(w * 0.94))), height: Math.max(120, Math.min(155, Math.floor(h * 0.46))) }; },
-            aspectRatio: 1.333333
-          },
-          onUpcDecoded,
-          function() {}
+          { fps: 15,
+            qrbox: function(w, h) { return { width: Math.min(480, Math.max(260, Math.floor(w * 0.94))),
+                                             height: Math.max(120, Math.min(155, Math.floor(h * 0.46))) }; },
+            aspectRatio: 1.333333 },
+          onUpcDecoded, function() {}
         );
         setLog(currentLang === "ko" ? "✅ 카메라 실행 중 (골드 프레임 안에 바코드를 맞추세요)" : "✅ Camera active — align barcode in gold frame");
       } catch (err) {
@@ -1629,7 +954,6 @@
         setLog("❌ Camera error: " + (err && err.message ? err.message : err));
       }
     }
-
     async function stopUpcScanner() {
       const wrapper = document.getElementById("scannerWrapper");
       if (wrapper) wrapper.style.display = "none";
@@ -1640,7 +964,6 @@
         try { await ref.clear(); } catch (e) {}
       }
     }
-
     async function onUpcDecoded(decodedText) {
       const cleaned = String(decodedText || "").replace(/[^0-9]/g, "").trim();
       if (!cleaned || isScanLocked || cleaned === lastScannedUpc) return;
@@ -1653,7 +976,6 @@
       if (cooldownTimer) clearTimeout(cooldownTimer);
       cooldownTimer = setTimeout(function() { lastScannedUpc = ""; isScanLocked = false; }, 2500);
     }
-
     async function triggerAutoUpcLookup(upcCode) {
       setLog(currentLang === "ko" ? "⏳ UPC(" + upcCode + ") 조회 중..." : "⏳ Looking up UPC (" + upcCode + ")...");
       try {
@@ -1667,18 +989,14 @@
       }
     }
 
-    // ==========================================
-    // MODE 3: STORAGE AUCTION
-    // ==========================================
     async function onStoragePhotosSelected(input) {
       const files = Array.from(input.files || []).slice(0, 5);
       if (files.length < 1) return;
       const statusEl = document.getElementById("storageStatusBox");
       const thumbsEl = document.getElementById("storageThumbs");
-      statusEl.textContent = `⏳ Optimizing ${files.length} photo(s)...`;
+      statusEl.textContent = "⏳ Optimizing " + files.length + " photo(s)...";
       thumbsEl.innerHTML = "";
       selectedStorageImages = [];
-
       try {
         for (let i = 0; i < files.length; i++) {
           const comp = await compressImageFile_(files[i], 960, 0.72);
@@ -1687,12 +1005,9 @@
           img.src = comp.dataUrl;
           thumbsEl.appendChild(img);
         }
-        statusEl.textContent = `✅ ${selectedStorageImages.length} photo(s) ready!`;
-      } catch (err) {
-        statusEl.textContent = "❌ " + (err.message || err);
-      }
+        statusEl.textContent = "✅ " + selectedStorageImages.length + " photo(s) ready!";
+      } catch (err) { statusEl.textContent = "❌ " + (err.message || err); }
     }
-
     async function runStorageAnalysis() {
       const statusEl = document.getElementById("storageStatusBox");
       const card = document.getElementById("storageResultCard");
@@ -1700,16 +1015,14 @@
         statusEl.textContent = currentLang === "ko" ? "❌ 스토리지 사진을 최소 1장 이상 선택해 주세요." : "❌ Please select at least 1 storage photo.";
         return;
       }
-
       const bidVal = Number(document.getElementById("storageBidInput").value || 0);
       const btn = document.getElementById("runStorageBtn");
       btn.disabled = true;
-      card.style.display = "none";
-      card.innerHTML = "";
+      card.style.display = "none"; card.innerHTML = "";
       statusEl.textContent = currentLang === "ko" ? "⏳ 스토리지 자산 분석 및 시트 저장 중..." : "⏳ Analyzing storage unit & saving to Sheets...";
-
       try {
-        const res = await postToGas_({ action: "analyzeStorageUnit", images: selectedStorageImages, currentBid: isFinite(bidVal) && bidVal > 0 ? bidVal : 0 });
+        const res = await postToGas_({ action:"analyzeStorageUnit", images:selectedStorageImages,
+          currentBid: isFinite(bidVal) && bidVal > 0 ? bidVal : 0 });
         if (!res || !res.success || !res.data) throw new Error(res && res.error ? res.error : "Storage analysis failed.");
         statusEl.textContent = "✅ Storage Analysis Complete (Auto-saved to Sheets)";
         renderStorageResult_(res.data);
@@ -1717,12 +1030,9 @@
         const msg = err && err.message ? err.message : String(err);
         statusEl.textContent = "❌ " + msg;
         card.style.display = "block";
-        card.innerHTML = `<div class="alert-box">${escapeHtml_(msg)}</div>`;
-      } finally {
-        btn.disabled = false;
-      }
+        card.innerHTML = '<div class="alert-box">' + escapeHtml_(msg) + '</div>';
+      } finally { btn.disabled = false; }
     }
-
     function renderStorageResult_(d) {
       const card = document.getElementById("storageResultCard");
       card.style.display = "block";
@@ -1730,29 +1040,21 @@
       let bannerCls = "maybe", pillBg = "var(--status-maybe)";
       if (decision === "BID NOW") { bannerCls = "buy"; pillBg = "var(--status-buy)"; }
       else if (decision === "PASS") { bannerCls = "pass"; pillBg = "var(--status-pass)"; }
-
-      card.innerHTML = `
-        <div class="max-buy-banner ${bannerCls}">
-          <div>
-            <div class="banner-kicker">SAFE MAXIMUM BID</div>
-            <div class="banner-price tabular">$${Number(d.calculated_max_safe_bid || 0).toFixed(0)}</div>
-            <div class="meta-line" style="color:#fff; opacity:0.85;">Grade ${escapeHtml_(d.grade || "B")} · Sheet Auto-Saved</div>
-          </div>
-          <div class="banner-decision-pill" style="background:${pillBg};"><div>${escapeHtml_(decision)}</div></div>
-        </div>
-
-        <div class="eval-section-title"><span>UNIT FINANCIAL SUMMARY</span></div>
-        <div class="kv-row"><span class="kv-label">Est. Gross Value</span><span class="kv-val tabular" style="color:var(--accent-gold-bright);">$${Number(d.ai_est_total_value || 0).toFixed(0)}</span></div>
-        <div class="kv-row"><span class="kv-label">Current Bid</span><span class="kv-val tabular">$${Number(d.current_bid || 0).toFixed(0)}</span></div>
-        <div class="kv-row"><span class="kv-label">Est. Disposal Cost</span><span class="kv-val tabular">$${Number(d.ai_est_disposal_cost || 0).toFixed(0)}</span></div>
-
-        <div class="eval-section-title"><span>IDENTIFIED KEY ASSETS</span></div>
-        <div class="listing-box">${escapeHtml_(d.key_assets || "-")}</div>
-
-        <div class="eval-section-title"><span>RISK & STRATEGY MEMO</span></div>
-        <div class="meta-line" style="color:var(--status-maybe);">⚠️ ${escapeHtml_(d.risks_trash || "-")}</div>
-        <div class="meta-line" style="color:var(--text-primary); margin-top:6px;">💡 ${escapeHtml_(d.strategy_memo || "-")}</div>
-      `;
+      card.innerHTML =
+        '<div class="max-buy-banner ' + bannerCls + '"><div>' +
+          '<div class="banner-kicker">SAFE MAXIMUM BID</div>' +
+          '<div class="banner-price tabular">$' + Number(d.calculated_max_safe_bid || 0).toFixed(0) + '</div>' +
+          '<div class="meta-line" style="color:#fff;opacity:.85;">Grade ' + escapeHtml_(d.grade || "B") + ' · Sheet Auto-Saved</div></div>' +
+          '<div class="banner-decision-pill" style="background:' + pillBg + ';"><div>' + escapeHtml_(decision) + '</div></div></div>' +
+        '<div class="eval-section-title"><span>UNIT FINANCIAL SUMMARY</span></div>' +
+        '<div class="kv-row"><span class="kv-label">Est. Gross Value</span><span class="kv-val tabular" style="color:var(--accent-gold-bright);">$' + Number(d.ai_est_total_value || 0).toFixed(0) + '</span></div>' +
+        '<div class="kv-row"><span class="kv-label">Current Bid</span><span class="kv-val tabular">$' + Number(d.current_bid || 0).toFixed(0) + '</span></div>' +
+        '<div class="kv-row"><span class="kv-label">Est. Disposal Cost</span><span class="kv-val tabular">$' + Number(d.ai_est_disposal_cost || 0).toFixed(0) + '</span></div>' +
+        '<div class="eval-section-title"><span>IDENTIFIED KEY ASSETS</span></div>' +
+        '<div class="listing-box">' + escapeHtml_(d.key_assets || "-") + '</div>' +
+        '<div class="eval-section-title"><span>RISK & STRATEGY MEMO</span></div>' +
+        '<div class="meta-line" style="color:var(--status-maybe);">⚠️ ' + escapeHtml_(d.risks_trash || "-") + '</div>' +
+        '<div class="meta-line" style="color:var(--text-primary);margin-top:6px;">💡 ' + escapeHtml_(d.strategy_memo || "-") + '</div>';
     }
   </script>
 </body>
