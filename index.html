@@ -113,6 +113,32 @@
     .btn-copy{height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--border-gold);background:var(--accent-gold-soft);color:var(--accent-gold-bright);font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0}
     details.settings-drawer{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:14px;padding:12px 14px;margin-top:8px}
     details.settings-drawer summary{font-size:12px;font-weight:700;color:var(--text-secondary);cursor:pointer;list-style:none}
+  
+    /* V2.8 design upgrade */
+    body{background:radial-gradient(900px 480px at 50% -120px,rgba(212,175,55,.16),transparent 60%),radial-gradient(700px 500px at 110% 30%,rgba(59,130,246,.08),transparent 55%),#06080D}
+    @keyframes rpFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .mode-panel.active,.result-card{animation:rpFadeUp .35s ease both}
+    .card,.hub-card,details.settings-drawer{box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)}
+    .hub-card{transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+    .hub-card:active{transform:scale(.985)}
+    .hub-card.active{box-shadow:0 0 0 1px var(--accent-gold),0 12px 32px rgba(212,175,55,.14)}
+    .btn-gold,.btn-primary{background:linear-gradient(135deg,#F0CE6B,#D4AF37 55%,#B8912A);border:none;color:#141005;padding:0 16px;border-radius:14px;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 10px 24px rgba(212,175,55,.25),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .12s ease,filter .12s ease}
+    .btn-gold:active,.btn-primary:active{transform:scale(.985);filter:brightness(1.05)}
+    .btn-gold:disabled,.btn-primary:disabled{opacity:.55;box-shadow:none}
+    .btn-secondary,.btn-copy,.cond-chip{transition:transform .12s ease,border-color .12s ease}
+    .btn-secondary:active,.btn-copy:active,.cond-chip:active{transform:scale(.97)}
+    .input:focus,.sim-ask-bar input:focus{border-color:var(--accent-gold-bright);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+    .photo-dropzone{transition:border-color .15s ease,background .15s ease}
+    .photo-dropzone:active{border-color:var(--accent-gold-bright)}
+    .max-buy-banner{position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+    .max-buy-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.09) 48%,transparent 62%);pointer-events:none}
+    .banner-price{letter-spacing:-.5px}
+    .comps-strip{scrollbar-width:none}.comps-strip::-webkit-scrollbar{display:none}
+    .comp-card{transition:transform .12s ease,border-color .12s ease}
+    .comp-card:active{transform:scale(.97)}
+    .lang-toggle{backdrop-filter:blur(8px);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+    .brand-mark{border-radius:12px}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
 </head>
 <body>
@@ -281,7 +307,9 @@
         ebaySoldBtn:"🔍 eBay Sold", copyTitleBtn:"📋 Copy Listing Title", copyTitleShort:"Copy Title", copyDescShort:"Copy Desc",
         copiedTitle:"✅ eBay listing title copied!", copiedDesc:"✅ eBay description copied!",
         compsHint:"Tap any eBay photo to recalculate profit at that price", yourCostLabel:"Your Buy Cost ($)",
-        expectedPrice:"Expected Sale Price (active listings)", channelPack:"Channel Copy-Paste Pack", copyBtn:"Copy", copiedBtn:"Copied ✓"
+        expectedPrice:"Expected Sale Price (active listings)", channelPack:"Channel Copy-Paste Pack", copyBtn:"Copy", copiedBtn:"Copied ✓",
+        ebayDraftBtn:"Create eBay Draft (you publish)", ebayDraftCreating:"Creating eBay draft...", ebayDraftDone:"✓ Draft created", ebayDraftFail:"Draft failed",
+        realtimeNote:"Profit recalculates in real time", financial:"FINANCIAL BREAKDOWN", visionMatch:"✓ Vision AI Match · Sheet Saved", maxBuyLabel:"Recommended Max Buy Price"
       },
       ko: {
         hubPhotoTitle:"Take a Photo · AI 사진 스캔", hubPhotoSub:"사진 한 장으로 상품 식별 · 시세 · 최대 매입가 분석",
@@ -303,7 +331,9 @@
         ebaySoldBtn:"🔍 eBay Sold 확인", copyTitleBtn:"📋 리스팅 제목 복사", copyTitleShort:"제목 복사", copyDescShort:"설명 복사",
         copiedTitle:"✅ eBay 리스팅 제목 복사 완료", copiedDesc:"✅ eBay 상품 설명 복사 완료",
         compsHint:"유사 매물 사진을 터치하면 해당 판매가로 순이익이 즉시 계산됩니다", yourCostLabel:"내 매입가 ($ 입력/수정)",
-        expectedPrice:"예상 판매가 (현재 매물 기준)", channelPack:"채널별 복붙 팩", copyBtn:"복사", copiedBtn:"복사됨 ✓"
+        expectedPrice:"예상 판매가 (현재 매물 기준)", channelPack:"채널별 복붙 팩", copyBtn:"복사", copiedBtn:"복사됨 ✓",
+        ebayDraftBtn:"eBay 초안 만들기 (게시는 직접)", ebayDraftCreating:"eBay 초안 생성 중...", ebayDraftDone:"✓ 초안 생성됨", ebayDraftFail:"초안 생성 실패",
+        realtimeNote:"실시간 순이익 자동 계산", financial:"수익 분석", visionMatch:"✓ AI 식별 완료 · 시트 저장됨", maxBuyLabel:"추천 최대 매입가"
       }
     };
 
@@ -323,7 +353,10 @@
     (function initLanguage() {
       const saved = localStorage.getItem(STORAGE_KEY_LANG);
       if (saved === "en" || saved === "ko") applyLanguage(saved);
-      else applyLanguage((navigator.language || "en").toLowerCase().startsWith("ko") ? "ko" : "en");
+      else {
+        const langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
+        applyLanguage(langs.some(function(l) { return String(l).toLowerCase().startsWith("ko"); }) ? "ko" : "en");
+      }
     })();
 
     let upcScannerInstance = null, isScanLocked = false, lastScannedUpc = "", cooldownTimer = null;
@@ -333,6 +366,7 @@
     let latestUpcEvalSnapshot = null;
     let selectedPhotoPayload = null, selectedStorageImages = [];
     let lastChannelPack = null;
+    let latestDraftPayload = null;
     let photoSim = { resale:0, ask:0, shipping:8, feeRate:0.136, fixedFee:0.30, comps:[], selectedIdx:-1 };
     let upcSim = { resale:0, ask:0, shipping:12, feeRate:0.136, fixedFee:0.30, comps:[], selectedIdx:-1 };
 
@@ -424,6 +458,20 @@
         btn.textContent = t("copiedBtn");
         setTimeout(function() { btn.textContent = old; }, 1500);
       } catch (e) {}
+    }
+    async function createEbayDraft_(btn) {
+      if (!latestDraftPayload) return;
+      const old = btn.textContent;
+      btn.disabled = true; btn.textContent = t("ebayDraftCreating");
+      try {
+        const res = await postToGas_(Object.assign({ action: "createEbayDraft" }, latestDraftPayload));
+        if (!res.success) throw new Error(res.error || t("ebayDraftFail"));
+        btn.textContent = t("ebayDraftDone") + " (offerId " + res.offerId + ")";
+      } catch (e) {
+        btn.textContent = "❌ " + (e.message || e);
+        btn.disabled = false;
+        setTimeout(function() { btn.textContent = old; }, 4000);
+      }
     }
     function buildChannelPackHtml_(pack) {
       if (!pack) return "";
@@ -544,6 +592,13 @@
         description: agentLst && agentLst.description ? String(agentLst.description) : String(d.analysis_summary || "")
       };
       lastChannelPack = d.channel_pack || (agentLst && agentLst.channel_pack) || null;
+      latestDraftPayload = {
+        title: latestListingDraft.title, description: latestListingDraft.description,
+        price: Number(d.ai_est_resale_price || 0), brand: d.brand || "",
+        category: d.category || "", condition: d.condition || "",
+        upc: d.upc_barcode || "", photoUrl: d.photo_url || "",
+        cost: Number(d.asking_price || 0)
+      };
 
       const ebayLive = d.ebay_live_data;
       const marketRangeHtml = (ebayLive && ebayLive.count > 0)
@@ -559,7 +614,7 @@
         '<div class="result-flex">' +
           (thumbSrc ? '<img src="' + thumbSrc + '" class="result-thumb" alt="item">' : "") +
           '<div style="flex:1;min-width:0;">' +
-            '<div style="display:inline-block;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.45);color:#6EE7B7;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;">✓ Vision AI Match · Sheet Saved</div>' +
+            '<div style="display:inline-block;background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.45);color:#6EE7B7;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;">' + t("visionMatch") + '</div>' +
             '<div style="color:#fff;font-weight:800;font-size:15px;margin-top:6px;word-break:break-word;">' + escapeHtml_(d.item_name || "Unknown") + '</div>' +
             '<div class="meta-line">' + escapeHtml_(d.brand || "Unknown") + ' · ' + escapeHtml_(d.category || "General") + ' · ' + escapeHtml_(d.condition || "-") + '</div>' +
             '<div class="meta-line tabular" style="color:var(--accent-gold-bright);font-weight:700;">AI Confidence ' + conf + '%</div>' +
@@ -573,18 +628,19 @@
         '</div>' +
         '<div class="sim-ask-bar"><div>' +
           '<div style="font-size:12px;font-weight:800;color:var(--accent-gold-bright);">' + t("yourCostLabel") + '</div>' +
-          '<div style="font-size:10.5px;color:var(--text-secondary);">실시간 순이익 자동 계산</div></div>' +
+          '<div style="font-size:10.5px;color:var(--text-secondary);">' + t("realtimeNote") + '</div></div>' +
           '<input type="number" id="photoSimAskInput" class="tabular" step="0.01" min="0" inputmode="decimal" value="' +
             (photoSim.ask > 0 ? photoSim.ask.toFixed(2) : "") + '" placeholder="0.00" oninput="onPhotoSimAskChange(this.value)"></div>' +
         '<div id="photoSimBannerWrap"></div>' +
-        '<div class="eval-section-title"><span>FINANCIAL BREAKDOWN</span></div>' +
+        '<div class="eval-section-title"><span>' + t("financial") + '</span></div>' +
         '<div id="photoSimBreakdown"></div>' +
         '<div class="meta-line" style="margin-top:8px;color:var(--text-primary);">' + escapeHtml_(d.analysis_summary || "") + '</div>' +
         buildChannelPackHtml_(lastChannelPack) +
         '<div class="btn-row" style="margin-top:12px;">' +
           (d.ebay_sold_url ? '<a href="' + escapeHtml_(d.ebay_sold_url) + '" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="flex:1;height:42px;">' + t("ebaySoldBtn") + '</a>' : "") +
           '<button type="button" class="btn-secondary" style="flex:1;height:42px;color:var(--accent-gold-bright);" onclick="copyListingField_(\'title\', \'photoStatusBox\')">' + t("copyTitleBtn") + '</button>' +
-        '</div>';
+        '</div>' +
+        '<button type="button" class="btn-primary" style="width:100%;height:46px;margin-top:10px;" onclick="createEbayDraft_(this)">' + t("ebayDraftBtn") + '</button>';
       updatePhotoSimUI_();
     }
 
@@ -612,7 +668,7 @@
       if (bannerWrap) {
         bannerWrap.innerHTML =
           '<div class="max-buy-banner ' + m.bannerCls + '"><div>' +
-          '<div class="banner-kicker">Recommended Max Buy Price</div>' +
+          '<div class="banner-kicker">' + t("maxBuyLabel") + '</div>' +
           '<div class="banner-price tabular">$' + m.maxBuy.toFixed(2) + '</div></div>' +
           '<div class="banner-decision-pill" style="background:' + m.pillBg + ';">' +
           '<div>' + escapeHtml_(m.decision) + '</div>' +
@@ -890,7 +946,7 @@
       if (bannerWrap) {
         bannerWrap.innerHTML =
           '<div class="max-buy-banner ' + m.bannerCls + '"><div>' +
-          '<div class="banner-kicker">Recommended Max Buy Price</div>' +
+          '<div class="banner-kicker">' + t("maxBuyLabel") + '</div>' +
           '<div class="banner-price tabular">' + (m.resale > 0 ? "$" + m.maxBuy.toFixed(2) : "N/A") + '</div></div>' +
           '<div class="banner-decision-pill" style="background:' + m.pillBg + ';">' +
           '<div>' + escapeHtml_(m.decision) + '</div>' +
